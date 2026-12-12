@@ -1,0 +1,37 @@
+# ICU Risk Prediction API - Kubernetes ConfigMap
+# Non-sensitive configuration values
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: icu-risk-config
+  namespace: default
+  labels:
+    app: icu-risk-api
+data:
+  # Environment
+  environment: "production"
+
+  # Logging
+  log_level: "info"
+  log_format: "json"
+
+  # API Configuration
+  api_workers: "4"
+  api_timeout: "300"
+
+  # Model Configuration
+  prediction_threshold_critical: "80"
+  prediction_threshold_high: "60"
+  prediction_threshold_moderate: "40"
+
+  # Feature Configuration
+  feature_count: "77"
+  sequence_length: "24"
+
+  # Outcome Names
+  outcome_names: "sepsis,respiratory_failure,aki,cardiac,mortality"
+
+  # Health Check Configuration
+  health_check_interval: "30"
+  health_check_timeout: "10"

@@ -1,0 +1,61 @@
+project:
+  name: ICU Deterioration Prediction - Phase 3
+  version: 1.0.0
+  random_seed: 42
+
+data:
+  train_X: data/processed/X_train.npy
+  train_y: data/processed/y_train.npy
+  val_X: data/processed/X_val.npy
+  val_y: data/processed/y_val.npy
+  test_X: data/processed/X_test.npy
+  test_y: data/processed/y_test.npy
+  feature_names: data/processed/feature_names.json
+  scaler: data/processed/feature_scaler.pkl
+  n_timesteps: 24
+  n_features: 77
+  n_outcomes: 5
+  outcome_names: ['sepsis', 'respiratory_failure', 'aki', 'cardiac', 'mortality']
+
+model:
+  xgboost:
+    n_estimators: 200
+    max_depth: 6
+    learning_rate: 0.1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    scale_pos_weight: 2.5
+    eval_metric: auc
+    random_state: 42
+    n_jobs: -1
+  lstm:
+    units_1: 128
+    units_2: 64
+    dropout_rate: 0.3
+    dense_units: 32
+    activation: relu
+    output_activation: sigmoid
+  attention_lstm:
+    lstm_units: 128
+    attention_dim: 32
+    num_heads: 4
+    dropout_rate: 0.3
+    dense_units: 32
+  ensemble:
+    meta_learner: logistic_regression
+    max_iter: 1000
+
+training:
+  batch_size: 32
+  epochs: 50
+  early_stopping_patience: 10
+  early_stopping_min_delta: 0.001
+  lr_schedule_factor: 0.5
+  lr_schedule_patience: 5
+  initial_lr: 0.001
+
+output:
+  model_dir: models/phase3
+  report_dir: reports/phase3
+  plot_dir: plots/phase3
+  log_dir: logs/phase3

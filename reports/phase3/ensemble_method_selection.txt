@@ -1,0 +1,40 @@
+ENSEMBLE METHOD SELECTION DOCUMENTATION
+================================================================================
+
+Date: 2026-10-16
+Selection Criterion: Validation set AUROC (average across 5 outcomes)
+
+VALIDATION SET RESULTS:
+--------------------------------------------------------------------------------
+              method             outcome    auroc    auprc  prevalence
+      Simple Average              sepsis 0.805306 0.121144    0.034572
+      Simple Average respiratory_failure 0.649417 0.028032    0.010008
+      Simple Average                 aki 0.865710 0.093908    0.019864
+      Simple Average             cardiac 0.531508 0.010847    0.009553
+      Simple Average           mortality 0.652119 0.023102    0.010008
+Regularized Stacking              sepsis 0.801194 0.115989    0.034572
+Regularized Stacking respiratory_failure 0.627104 0.017005    0.010008
+Regularized Stacking                 aki 0.861209 0.083411    0.019864
+Regularized Stacking             cardiac 0.423126 0.007730    0.009553
+Regularized Stacking           mortality 0.632019 0.016944    0.010008
+
+AVERAGE VALIDATION AUROC:
+  Simple Average:        0.7008
+  Regularized Stacking:  0.6689
+
+SELECTED METHOD: Simple Average
+
+RATIONALE:
+  Simple averaging performed equal or better than regularized stacking
+  on validation set. Simpler method preferred (Occam's razor).
+
+REGULARIZED STACKING COEFFICIENTS:
+  sepsis              : XGB=  3.112, LSTM=  3.381, Attn=  4.496
+  respiratory_failure : XGB=  0.202, LSTM=  0.628, Attn=  1.187
+  aki                 : XGB=  2.073, LSTM=  2.533, Attn=  5.762
+  cardiac             : XGB= -0.014, LSTM=  0.120, Attn=  0.105
+  mortality           : XGB=  0.202, LSTM=  0.521, Attn=  1.148
+
+ORIGINAL UNREGULARIZED STACKING (NOT USED - sign inverted):
+  See ensemble_diagnostic_report.md for details.
+  3 of 5 outcomes had negative total coefficients → AUROC < 0.4

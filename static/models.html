@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Information - SYNTHETIC DATA</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 1rem;
+        }
+        .warning-banner {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            color: #856404;
+        }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem;
+            margin: -1rem -1rem 1rem -1rem;
+        }
+        h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        h2 { font-size: 1.2rem; margin-top: 1.5rem; margin-bottom: 0.75rem; color: #2c3e50; }
+        nav { margin-top: 1rem; }
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            display: inline-block;
+            margin-right: 0.5rem;
+            background: #34495e;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        nav a:hover, nav a:focus {
+            background: #1abc9c;
+            outline: 2px solid #fff;
+        }
+        .container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .status-card {
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .status-label {
+            font-size: 0.85rem;
+            color: #666;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .status-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .status-success {
+            color: #28a745;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .metric-best {
+            background: #d4edda;
+            font-weight: bold;
+        }
+        .source-ref {
+            font-size: 0.8rem;
+            color: #666;
+            font-style: italic;
+            margin-top: 0.5rem;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        @media (max-width: 768px) {
+            table {
+                font-size: 0.8rem;
+            }
+            th, td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="warning-banner">
+        ⚠️ SYNTHETIC DATA ONLY - Academic Prototype - Not for Clinical Use
+    </div>
+
+    <header>
+        <h1>Model Information</h1>
+        <p>Performance metrics and system status (SYNTHETIC DATA)</p>
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/static/predict.html">Predict</a>
+            <a href="/static/models.html">Models</a>
+            <a href="/static/about.html">About</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <h2>System Status</h2>
+            <div class="status-grid">
+                <div class="status-card">
+                    <span class="status-label">Models Loaded</span>
+                    <span class="status-value status-success" id="models-loaded">Loading...</span>
+                </div>
+                <div class="status-card">
+                    <span class="status-label">Feature Count</span>
+                    <span class="status-value" id="feature-count">Loading...</span>
+                </div>
+                <div class="status-card">
+                    <span class="status-label">Outcomes Predicted</span>
+                    <span class="status-value" id="outcome-count">Loading...</span>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>Training Date:</strong> 2026-10-18 |
+                <strong>Test Set:</strong> 6,632 windows (synthetic) |
+                <strong>Test Pass Rate:</strong> 55/55 (100%) |
+                <strong>Median Latency:</strong> 367.3 ms
+            </div>
+        </div>
+
+        <div class="container">
+            <h2>Phase 3 Model Performance (SYNTHETIC DATA)</h2>
+            <p style="margin-bottom:1rem;">Performance on synthetic test set. All metrics are AUROC (Area Under ROC Curve).</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Outcome</th>
+                        <th>Best Model</th>
+                        <th>AUROC</th>
+                        <th>95% CI</th>
+                        <th>Prevalence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="metric-best">
+                        <td>AKI</td>
+                        <td>XGBoost</td>
+                        <td>0.8463</td>
+                        <td>[0.822, 0.867]</td>
+                        <td>2.17% (144/6632)</td>
+                    </tr>
+                    <tr class="metric-best">
+                        <td>Sepsis</td>
+                        <td>XGBoost</td>
+                        <td>0.7846</td>
+                        <td>[0.758, 0.807]</td>
+                        <td>3.09% (205/6632)</td>
+                    </tr>
+                    <tr class="metric-best">
+                        <td>Cardiac</td>
+                        <td>Ensemble</td>
+                        <td>0.6777</td>
+                        <td>[0.615, 0.742]</td>
+                        <td>1.01% (67/6632)</td>
+                    </tr>
+                    <tr>
+                        <td>Respiratory Failure</td>
+                        <td>XGBoost</td>
+                        <td>0.6622</td>
+                        <td>[0.597, 0.724]</td>
+                        <td>1.01% (67/6632)</td>
+                    </tr>
+                    <tr>
+                        <td>Mortality</td>
+                        <td>XGBoost</td>
+                        <td>0.6622</td>
+                        <td>[0.597, 0.724]</td>
+                        <td>1.01% (67/6632)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="source-ref">
+                Source: reports/phase3/phase3_summary.md (2026-10-18) |
+                Note: Respiratory Failure and Mortality show identical metrics - synthetic data limitation
+            </p>
+        </div>
+
+        <div class="container">
+            <h2>Overall Model Performance</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Average AUROC</th>
+                        <th>Architecture</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="metric-best">
+                        <td>XGBoost Ensemble</td>
+                        <td>0.7159</td>
+                        <td>5 binary classifiers, gradient boosting</td>
+                    </tr>
+                    <tr>
+                        <td>Ensemble Meta-Learner</td>
+                        <td>0.7025</td>
+                        <td>Stacking with logistic regression</td>
+                    </tr>
+                    <tr>
+                        <td>Attention-LSTM</td>
+                        <td>0.6851</td>
+                        <td>Bidirectional LSTM + Bahdanau attention</td>
+                    </tr>
+                    <tr>
+                        <td>LSTM</td>
+                        <td>0.6746</td>
+                        <td>2-layer LSTM with dropout</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="source-ref">
+                Source: reports/phase3/phase3_summary.md (2026-10-18)
+            </p>
+        </div>
+
+        <div class="container">
+            <h2>System Performance</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Value</th>
+                        <th>Target</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Median Latency</td>
+                        <td>367.3 ms</td>
+                        <td>N/A</td>
+                        <td>✓</td>
+                    </tr>
+                    <tr>
+                        <td>P95 Latency</td>
+                        <td>452.6 ms</td>
+                        <td>&lt; 500 ms</td>
+                        <td>✓ PASS</td>
+                    </tr>
+                    <tr>
+                        <td>Test Pass Rate</td>
+                        <td>55/55 (100%)</td>
+                        <td>95%+</td>
+                        <td>✓ PASS</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="source-ref">
+                Latency source: reports/phase4/latency.md (200 iterations, 2026-10-17) |
+                Tests: reports/pytest_final.txt (2026-12-08)
+            </p>
+        </div>
+
+        <div class="container">
+            <h2>Model Artifacts</h2>
+            <ul style="list-style: none; padding: 0;">
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #dee2e6;">
+                    <strong>XGBoost:</strong> 5 binary classifiers (~2.5 MB total) - models/phase3/xgboost/
+                </li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #dee2e6;">
+                    <strong>LSTM:</strong> Single multi-output model (4.6 MB) - models/phase3/lstm/
+                </li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #dee2e6;">
+                    <strong>Attention-LSTM:</strong> With attention layer (1.4 MB) - models/phase3/attention/
+                </li>
+                <li style="padding: 0.5rem 0;">
+                    <strong>Ensemble:</strong> Meta-learners (2.8 KB) - models/phase3/ensemble/
+                </li>
+            </ul>
+            <p class="source-ref" style="margin-top: 1rem;">
+                All models last updated: 2026-10-18 | Total size: ~8.5 MB
+            </p>
+        </div>
+    </main>
+
+    <footer>
+        <p>ICU Patient Deterioration Prediction System | SYNTHETIC DATA ONLY</p>
+        <p>Academic Prototype - Not validated on real patient data</p>
+    </footer>
+
+    <script>
+        async function loadModelStatus() {
+            try {
+                const response = await fetch('/models/info');
+                if (!response.ok) throw new Error('API unavailable');
+
+                const data = await response.json();
+
+                document.getElementById('models-loaded').textContent = data.models_loaded ? '✓ YES' : '✗ NO';
+                document.getElementById('feature-count').textContent = data.feature_count || 'N/A';
+                document.getElementById('outcome-count').textContent = data.outcome_names ? data.outcome_names.length : 'N/A';
+
+            } catch (error) {
+                console.error('Error loading model status:', error);
+                document.getElementById('models-loaded').textContent = 'Error';
+                document.getElementById('feature-count').textContent = 'Error';
+                document.getElementById('outcome-count').textContent = 'Error';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadModelStatus);
+    </script>
+</body>
+</html>

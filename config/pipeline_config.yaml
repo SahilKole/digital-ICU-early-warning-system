@@ -1,0 +1,72 @@
+pipeline:
+  random_seed: 42
+  n_samples: 50000  # number of synthetic ICU stays
+  sequence_length: 24  # hours
+  n_features: 42
+
+outlier_bounds:
+  hr: [30, 200]
+  sbp: [60, 300]
+  dbp: [30, 150]
+  map: [40, 200]
+  rr: [5, 60]
+  temp: [32, 42]
+  spo2: [70, 100]
+  fio2: [21, 100]
+  ph: [6.8, 7.8]
+  lactate: [0.1, 20]
+  creatinine: [0.3, 15]
+  bun: [1, 150]
+  wbc: [0.5, 50]
+  hemoglobin: [3, 20]
+  platelets: [5, 1000]
+  bilirubin: [0.1, 30]
+  alt: [5, 5000]
+  ast: [5, 5000]
+  sodium: [110, 170]
+  potassium: [1.5, 8.0]
+  procalcitonin: [0, 100]
+
+missing_values:
+  vitals:
+    strategy: forward_fill_then_interpolate
+    ffill_limit: 2  # hours
+    interpolation_method: linear
+  labs:
+    strategy: locf  # last observation carried forward
+  demographics:
+    strategy: exclude_if_missing
+  interventions:
+    strategy: assume_zero  # not given if not documented
+
+normalization:
+  vitals: per_patient_zscore
+  labs: population_zscore
+  demographics: population_zscore
+  interventions: none  # binary flags, no normalization
+  derived: per_patient_zscore
+
+split:
+  method: temporal  # sorted by admission date
+  train_ratio: 0.50
+  val_ratio: 0.25
+  test_ratio: 0.25
+
+quality_thresholds:
+  max_missing_pct: 0.30  # exclude stays with >30% missing
+  min_vitals_per_hour: 2
+  max_los_days: 365
+  min_los_hours: 12
+  min_age: 18
+
+outcome_prevalence_targets:
+  sepsis: 0.35
+  respiratory_failure: 0.30
+  aki: 0.25
+  cardiac: 0.12
+  mortality: 0.08
+
+paths:
+  raw_data: data/raw
+  processed_data: data/processed
+  reports: reports

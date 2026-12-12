@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risk Trends - ICU Risk Prediction</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-2);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      gap: var(--space-2);
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .page-title {
+      font-weight: var(--font-weight-bold);
+      font-size: var(--font-size-lg);
+    }
+
+    .back-link {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-size: var(--font-size-sm);
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Main Content */
+    .content {
+      padding: var(--space-3);
+      max-width: var(--max-width);
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .patient-header {
+      margin-bottom: var(--space-3);
+    }
+
+    .patient-name {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--space-1);
+    }
+
+    .patient-meta {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+
+    /* Range Selector */
+    .range-selector {
+      display: flex;
+      gap: var(--space-1);
+      margin-bottom: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .range-button {
+      padding: var(--space-1) var(--space-2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-background);
+      cursor: pointer;
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+      transition: all var(--transition-fast);
+    }
+
+    .range-button:hover {
+      background: var(--color-surface);
+    }
+
+    .range-button.active {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+
+    .range-button:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    /* Chart Container */
+    .chart-container {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 400px;
+    }
+
+    /* Event Markers Legend */
+    .event-legend {
+      margin-top: var(--space-2);
+      padding: var(--space-2);
+      background: var(--color-background);
+      border-radius: var(--radius-sm);
+    }
+
+    .event-legend h3 {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--space-1);
+    }
+
+    .event-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: var(--font-size-sm);
+      padding: 4px 0;
+    }
+
+    .event-marker {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .event-marker--intervention { background: var(--color-info); }
+    .event-marker--medication { background: var(--color-success); }
+    .event-marker--procedure { background: var(--color-warning); }
+
+    /* Data Table Toggle */
+    .table-toggle {
+      margin-bottom: var(--space-2);
+    }
+
+    .toggle-button {
+      padding: var(--space-1) var(--space-2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-background);
+      cursor: pointer;
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .toggle-button:hover {
+      background: var(--color-surface);
+    }
+
+    .toggle-button:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    /* Data Table */
+    .data-table-container {
+      display: none;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      overflow-x: auto;
+    }
+
+    .data-table-container.visible {
+      display: block;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-sm);
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: var(--space-1);
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .data-table th {
+      font-weight: var(--font-weight-medium);
+      background: var(--color-background);
+    }
+
+    .data-table td.number {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Projection Notice */
+    .projection-notice {
+      margin-top: var(--space-2);
+      padding: var(--space-2);
+      background: var(--risk-moderate-bg);
+      border: 1px solid var(--risk-moderate-border);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-sm);
+    }
+
+    .projection-notice strong {
+      font-weight: var(--font-weight-bold);
+      color: var(--risk-moderate);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .chart-wrapper {
+        height: 300px;
+      }
+
+      .range-selector {
+        flex-wrap: wrap;
+      }
+
+      .content {
+        padding: var(--space-2);
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- Sample Data Banner -->
+  <div id="sampleDataBanner" class="sample-data-banner" style="display: none;">
+    SAMPLE DATA - Demo Mode
+  </div>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+      <h1 class="page-title">Risk Trends</h1>
+    </div>
+  </div>
+
+  <main id="main-content" class="content">
+    <!-- Patient Header -->
+    <div class="patient-header">
+      <div class="patient-name" id="patientName">Loading patient...</div>
+      <div class="patient-meta" id="patientMeta">Bed: -- | Age: --</div>
+    </div>
+
+    <!-- Range Selector -->
+    <div class="range-selector" role="radiogroup" aria-label="Time range">
+      <button class="range-button active" data-range="6" role="radio" aria-checked="true">
+        Last 6 Hours
+      </button>
+      <button class="range-button" data-range="12" role="radio" aria-checked="false">
+        Last 12 Hours
+      </button>
+      <button class="range-button" data-range="24" role="radio" aria-checked="false">
+        Last 24 Hours
+      </button>
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-container">
+      <div class="chart-wrapper">
+        <canvas id="trendChart" role="img" aria-label="Risk trend over time"></canvas>
+      </div>
+
+      <!-- Event Markers Legend -->
+      <div class="event-legend">
+        <h3>Clinical Events</h3>
+        <div class="event-item">
+          <span class="event-marker event-marker--intervention" aria-hidden="true"></span>
+          <span>Fluid bolus 500ml (10:15)</span>
+        </div>
+        <div class="event-item">
+          <span class="event-marker event-marker--medication" aria-hidden="true"></span>
+          <span>Antibiotics initiated (11:30)</span>
+        </div>
+        <div class="event-item">
+          <span class="event-marker event-marker--procedure" aria-hidden="true"></span>
+          <span>Arterial line placed (12:00)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projection Notice -->
+    <div class="projection-notice">
+      <strong>Note:</strong> The dashed portion of the trend line shows linear extrapolation based on recent rate of change.
+      This is <strong>NOT a clinical forecast</strong> and should not be used for clinical decision-making.
+      Actual patient trajectory depends on interventions, physiological changes, and many other factors.
+    </div>
+
+    <!-- Data Table Toggle -->
+    <div class="table-toggle">
+      <button id="toggleTableBtn" class="toggle-button">
+        Show Data Table (for screen readers)
+      </button>
+    </div>
+
+    <!-- Data Table -->
+    <div id="dataTableContainer" class="data-table-container">
+      <table class="data-table">
+        <caption>Risk Score Data Points</caption>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Overall Score</th>
+            <th>Sepsis</th>
+            <th>Respiratory</th>
+            <th>AKI</th>
+            <th>Cardiac</th>
+            <th>Mortality</th>
+          </tr>
+        </thead>
+        <tbody id="dataTableBody">
+          <tr>
+            <td colspan="7">Loading data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../assets/app.js"></script>
+  <script>
+    let chart = null;
+    let currentRange = 6; // hours
+
+    // Sample trend data
+    function generateTrendData(hours) {
+      const points = hours * 2; // One point every 30 minutes
+      const now = Date.now();
+      const data = [];
+
+      for (let i = points; i >= 0; i--) {
+        const timestamp = now - (i * 30 * 60 * 1000);
+        const baseScore = 65 + Math.sin(i / 5) * 10;
+        const trend = (points - i) * 0.3; // Gradually increasing trend
+
+        data.push({
+          timestamp: new Date(timestamp),
+          overall: Math.min(95, Math.max(40, baseScore + trend + (Math.random() - 0.5) * 5)),
+          sepsis: Math.random() * 0.8 + 0.1,
+          respiratory: Math.random() * 0.7 + 0.15,
+          aki: Math.random() * 0.6 + 0.1,
+          cardiac: Math.random() * 0.5 + 0.1,
+          mortality: Math.random() * 0.4 + 0.05
+        });
+      }
+
+      // Add 3 extrapolated future points (dashed line)
+      const lastPoints = data.slice(-5);
+      const avgChange = (lastPoints[4].overall - lastPoints[0].overall) / 4;
+
+      for (let i = 1; i <= 3; i++) {
+        const lastTimestamp = data[data.length - 1].timestamp.getTime();
+        data.push({
+          timestamp: new Date(lastTimestamp + (i * 30 * 60 * 1000)),
+          overall: Math.min(100, data[data.length - 1].overall + avgChange),
+          isProjection: true
+        });
+      }
+
+      return data;
+    }
+
+    function renderChart(data) {
+      const ctx = document.getElementById('trendChart').getContext('2d');
+
+      // Separate historical and projected data
+      const historicalData = data.filter(d => !d.isProjection);
+      const projectedData = data.filter(d => d.isProjection);
+
+      // Add last historical point to start of projected line
+      if (historicalData.length > 0 && projectedData.length > 0) {
+        projectedData.unshift(historicalData[historicalData.length - 1]);
+      }
+
+      if (chart) {
+        chart.destroy();
+      }
+
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          datasets: [
+            {
+              label: 'Overall Risk Score',
+              data: historicalData.map(d => ({
+                x: d.timestamp,
+                y: d.overall
+              })),
+              borderColor: 'rgb(197, 40, 40)',
+              backgroundColor: 'rgba(197, 40, 40, 0.1)',
+              borderWidth: 2,
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: 'Projected (Extrapolated)',
+              data: projectedData.map(d => ({
+                x: d.timestamp,
+                y: d.overall
+              })),
+              borderColor: 'rgb(197, 40, 40)',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              tension: 0.3,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            },
+            tooltip: {
+              callbacks: {
+                title: (context) => {
+                  const date = new Date(context[0].parsed.x);
+                  return date.toLocaleString();
+                },
+                label: (context) => {
+                  const isProjected = context.dataset.label.includes('Projected');
+                  const prefix = isProjected ? 'Projected: ' : 'Score: ';
+                  return prefix + Math.round(context.parsed.y);
+                }
+              }
+            },
+            annotation: {
+              annotations: {
+                // Event marker examples
+                event1: {
+                  type: 'line',
+                  xMin: historicalData[Math.floor(historicalData.length * 0.3)].timestamp,
+                  xMax: historicalData[Math.floor(historicalData.length * 0.3)].timestamp,
+                  borderColor: 'rgb(2, 136, 209)',
+                  borderWidth: 2,
+                  label: {
+                    content: 'Fluid bolus',
+                    enabled: true,
+                    position: 'start'
+                  }
+                },
+                event2: {
+                  type: 'line',
+                  xMin: historicalData[Math.floor(historicalData.length * 0.6)].timestamp,
+                  xMax: historicalData[Math.floor(historicalData.length * 0.6)].timestamp,
+                  borderColor: 'rgb(46, 125, 50)',
+                  borderWidth: 2,
+                  label: {
+                    content: 'Antibiotics',
+                    enabled: true,
+                    position: 'start'
+                  }
+                },
+                event3: {
+                  type: 'line',
+                  xMin: historicalData[Math.floor(historicalData.length * 0.8)].timestamp,
+                  xMax: historicalData[Math.floor(historicalData.length * 0.8)].timestamp,
+                  borderColor: 'rgb(237, 108, 2)',
+                  borderWidth: 2,
+                  label: {
+                    content: 'Arterial line',
+                    enabled: true,
+                    position: 'start'
+                  }
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              type: 'time',
+              time: {
+                unit: currentRange <= 6 ? 'hour' : 'hour',
+                displayFormats: {
+                  hour: 'HH:mm'
+                }
+              },
+              title: {
+                display: true,
+                text: 'Time'
+              }
+            },
+            y: {
+              min: 0,
+              max: 100,
+              title: {
+                display: true,
+                text: 'Risk Score (0-100)'
+              }
+            }
+          }
+        }
+      });
+
+      // Populate data table
+      populateDataTable(historicalData);
+    }
+
+    function populateDataTable(data) {
+      const tbody = document.getElementById('dataTableBody');
+      tbody.innerHTML = data.map(d => `
+        <tr>
+          <td>${d.timestamp.toLocaleTimeString()}</td>
+          <td class="number">${Math.round(d.overall)}</td>
+          <td class="number">${Math.round(d.sepsis * 100)}%</td>
+          <td class="number">${Math.round(d.respiratory * 100)}%</td>
+          <td class="number">${Math.round(d.aki * 100)}%</td>
+          <td class="number">${Math.round(d.cardiac * 100)}%</td>
+          <td class="number">${Math.round(d.mortality * 100)}%</td>
+        </tr>
+      `).join('');
+    }
+
+    // Range selector
+    document.querySelectorAll('.range-button').forEach(button => {
+      button.addEventListener('click', () => {
+        // Update active state
+        document.querySelectorAll('.range-button').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-checked', 'false');
+        });
+        button.classList.add('active');
+        button.setAttribute('aria-checked', 'true');
+
+        // Update chart
+        currentRange = parseInt(button.dataset.range);
+        const data = generateTrendData(currentRange);
+        renderChart(data);
+      });
+    });
+
+    // Table toggle
+    document.getElementById('toggleTableBtn').addEventListener('click', () => {
+      const container = document.getElementById('dataTableContainer');
+      const button = document.getElementById('toggleTableBtn');
+
+      if (container.classList.contains('visible')) {
+        container.classList.remove('visible');
+        button.textContent = 'Show Data Table (for screen readers)';
+      } else {
+        container.classList.add('visible');
+        button.textContent = 'Hide Data Table';
+      }
+    });
+
+    // Load patient data
+    async function loadPatientData() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const patientId = urlParams.get('id') || 'P001';
+
+        const data = await fetchWithFallback(`/patients/${patientId}`);
+
+        if (data.usingSampleData) {
+          document.getElementById('sampleDataBanner').style.display = 'block';
+        }
+
+        // Update patient header
+        document.getElementById('patientName').textContent = data.patient_id || patientId;
+        document.getElementById('patientMeta').textContent =
+          `Bed: ${data.bed_number || 'N/A'} | Age: ${data.age || 'N/A'}`;
+
+      } catch (error) {
+        console.error('Error loading patient data:', error);
+        document.getElementById('patientName').textContent = 'Patient P001';
+        document.getElementById('sampleDataBanner').style.display = 'block';
+      }
+    }
+
+    // Initialize
+    loadPatientData();
+    const initialData = generateTrendData(currentRange);
+    renderChart(initialData);
+  </script>
+</body>
+</html>

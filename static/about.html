@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - SYNTHETIC DATA</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 1rem;
+        }
+        .warning-banner {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            color: #856404;
+        }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem;
+            margin: -1rem -1rem 1rem -1rem;
+        }
+        h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        h2 { font-size: 1.2rem; margin-top: 1.5rem; margin-bottom: 0.75rem; color: #2c3e50; }
+        h3 { font-size: 1rem; margin-top: 1rem; margin-bottom: 0.5rem; color: #2c3e50; }
+        nav { margin-top: 1rem; }
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            display: inline-block;
+            margin-right: 0.5rem;
+            background: #34495e;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        nav a:hover, nav a:focus {
+            background: #1abc9c;
+            outline: 2px solid #fff;
+        }
+        .container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .critical-box {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+        }
+        .critical-box h3 {
+            color: #721c24;
+            margin-top: 0;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        ul {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+        li {
+            margin-bottom: 0.5rem;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .status-item {
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .status-label {
+            font-weight: bold;
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+        .status-value {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .check-yes { color: #28a745; }
+        .check-no { color: #dc3545; }
+        footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        a {
+            color: #007bff;
+        }
+        a:hover, a:focus {
+            text-decoration: underline;
+            outline: 2px solid #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="warning-banner">
+        ⚠️ SYNTHETIC DATA ONLY - Academic Prototype - Not for Clinical Use
+    </div>
+
+    <header>
+        <h1>About This System</h1>
+        <p>Project scope, limitations, and disclaimers</p>
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/static/predict.html">Predict</a>
+            <a href="/static/models.html">Models</a>
+            <a href="/static/about.html">About</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <h2>Project Overview</h2>
+            <p>
+                The <strong>AI-Powered Early Patient Deterioration Prediction System for ICUs</strong> is an
+                academic research prototype demonstrating machine learning methodology for predicting five
+                critical deterioration events in ICU patients:
+            </p>
+            <ul>
+                <li><strong>Sepsis</strong> - Life-threatening organ dysfunction</li>
+                <li><strong>Respiratory Failure</strong> - Inability to maintain gas exchange</li>
+                <li><strong>Acute Kidney Injury (AKI)</strong> - Sudden kidney failure</li>
+                <li><strong>Cardiac Complications</strong> - MI or life-threatening arrhythmias</li>
+                <li><strong>Mortality</strong> - Death during hospital stay</li>
+            </ul>
+
+            <div class="info-box">
+                <strong>Prediction Horizon:</strong> 6 hours ahead |
+                <strong>Features:</strong> 77 engineered features |
+                <strong>Models:</strong> XGBoost, LSTM, Attention-LSTM, Ensemble
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="critical-box">
+                <h3>⚠️ CRITICAL DISCLAIMER</h3>
+                <p><strong>ALL RESULTS ARE BASED ENTIRELY ON SYNTHETIC DATA.</strong></p>
+                <p style="margin-top: 1rem;">
+                    No real patient data from MIMIC-IV or eICU databases was used in this project.
+                    All 1,000 patients are computer-generated test cases created by synthetic data
+                    generation scripts. These results are theoretical and have not been validated
+                    on actual clinical populations.
+                </p>
+                <p style="margin-top: 1rem; font-weight: bold;">
+                    This system is NOT suitable for clinical decision-making, patient care, or
+                    production deployment.
+                </p>
+            </div>
+        </div>
+
+        <div class="container">
+            <h2>Current Status</h2>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="status-label">Classification</span>
+                    <span class="status-value">Academic Research Prototype</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Data Type</span>
+                    <span class="status-value">100% Synthetic</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Models Trained</span>
+                    <span class="status-value">2026-10-18 (50 days ago)</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Test Pass Rate</span>
+                    <span class="status-value">55/55 (100%)</span>
+                </div>
+            </div>
+
+            <h3>What is Complete <span class="check-yes">✓</span></h3>
+            <ul>
+                <li>Complete ML pipeline (data → models → inference → reports)</li>
+                <li>4 model architectures trained and evaluated</li>
+                <li>Explainability with SHAP + attention mechanisms</li>
+                <li>Clinical decision support with evidence-based recommendations</li>
+                <li>Functional API (all endpoints tested)</li>
+                <li>Web interface (6 HTML pages)</li>
+                <li>100% test pass rate (55/55 tests)</li>
+            </ul>
+
+            <h3>What is NOT Done <span class="check-no">✗</span></h3>
+            <ul>
+                <li><strong>Clinical Validation:</strong> No testing on real patients or clinical data</li>
+                <li><strong>IRB Approval:</strong> No ethics board review obtained</li>
+                <li><strong>Real Data:</strong> Never accessed MIMIC-IV or eICU databases</li>
+                <li><strong>Production Deployment:</strong> API not deployed to cloud infrastructure</li>
+                <li><strong>Docker:</strong> Container not built (documented only)</li>
+                <li><strong>Prospective Validation:</strong> No real-time clinical trial</li>
+            </ul>
+        </div>
+
+        <div class="container">
+            <h2>Limitations</h2>
+
+            <h3>1. Data Limitations (CRITICAL)</h3>
+            <ul>
+                <li>Only 1,000 synthetic ICU stays (small sample)</li>
+                <li>Synthetic data cannot replicate true clinical complexity</li>
+                <li>Results DO NOT generalize to real patients</li>
+                <li>Respiratory Failure and Mortality show identical metrics (synthetic artifact)</li>
+            </ul>
+
+            <h3>2. Model Limitations</h3>
+            <ul>
+                <li>Low performance on rare outcomes (AUROC ~0.66 for respiratory/mortality)</li>
+                <li>Models are 50 days old with no retraining pipeline</li>
+                <li>No model drift monitoring</li>
+                <li>Ensemble only improved performance on 1 of 5 outcomes</li>
+            </ul>
+
+            <h3>3. Validation Limitations (CRITICAL)</h3>
+            <ul>
+                <li>No prospective validation</li>
+                <li>No clinical validation</li>
+                <li>No comparison to existing early warning scores (MEWS, NEWS, SOFA)</li>
+                <li>No assessment of clinical utility or actionability</li>
+            </ul>
+
+            <h3>4. System Limitations</h3>
+            <ul>
+                <li>API not deployed to production server</li>
+                <li>No load testing beyond single-user latency benchmark</li>
+                <li>No security hardening or penetration testing</li>
+                <li>No monitoring, alerting, or logging infrastructure</li>
+            </ul>
+        </div>
+
+        <div class="container">
+            <h2>Suitable Use Cases</h2>
+            <p><strong>This system is appropriate for:</strong></p>
+            <ul>
+                <li>Academic demonstrations and presentations</li>
+                <li>Methods development and algorithm research</li>
+                <li>Educational purposes</li>
+                <li>Proof-of-concept for ML in healthcare</li>
+            </ul>
+
+            <p style="margin-top: 1rem;"><strong>This system is NOT appropriate for:</strong></p>
+            <ul>
+                <li>Clinical decision-making</li>
+                <li>Patient care</li>
+                <li>Clinical trials (without IRB approval)</li>
+                <li>Production deployment</li>
+            </ul>
+        </div>
+
+        <div class="container">
+            <h2>Path to Clinical Use</h2>
+            <p><strong>Required steps before any clinical application (estimated 12-18 months):</strong></p>
+            <ol style="margin-left: 1.5rem; margin-top: 1rem;">
+                <li>Obtain IRB approval for retrospective study</li>
+                <li>Access real MIMIC-IV and eICU data</li>
+                <li>Retrain all models on real data</li>
+                <li>Validate performance matches or exceeds synthetic results</li>
+                <li>Test on external ICU cohorts</li>
+                <li>Compare to existing early warning scores</li>
+                <li>Conduct prospective clinical trial</li>
+                <li>Measure impact on patient outcomes</li>
+                <li>Production deployment and monitoring</li>
+            </ol>
+        </div>
+
+        <div class="container">
+            <h2>Documentation & Source Code</h2>
+            <p><strong>Complete documentation available:</strong></p>
+            <ul>
+                <li><strong>Final Report:</strong> reports/FINAL_REPORT.md</li>
+                <li><strong>Model Performance:</strong> reports/phase3/phase3_summary.md</li>
+                <li><strong>API Documentation:</strong> docs/phase4_api_documentation.md</li>
+                <li><strong>Methodology:</strong> docs/phase2_methodology.md</li>
+                <li><strong>Project Status:</strong> reports/PROJECT_STATUS.md</li>
+            </ul>
+
+            <div class="info-box" style="margin-top: 1rem;">
+                <strong>Technologies:</strong> Python 3.11, TensorFlow/Keras 2.13.0, XGBoost 1.7.0,
+                scikit-learn 1.3.0, SHAP, FastAPI
+            </div>
+        </div>
+
+        <div class="container">
+            <h2>Contact & Acknowledgments</h2>
+            <p>
+                This is an academic prototype demonstrating machine learning methodology on synthetic data.
+                Real-world validation is required before any clinical application.
+            </p>
+            <p style="margin-top: 1rem;">
+                <strong>Intended Data Sources (not used):</strong> MIMIC-IV v2.0 (Beth Israel Deaconess
+                Medical Center), eICU-CRD v2.0 (Philips Healthcare)
+            </p>
+            <p style="margin-top: 1rem;">
+                <strong>Clinical Guidelines Referenced:</strong> Sepsis-3 (Singer M, et al. JAMA. 2016),
+                KDIGO AKI Guidelines (2012), Fourth Universal Definition of MI (Circulation, 2018)
+            </p>
+        </div>
+    </main>
+
+    <footer>
+        <p>ICU Patient Deterioration Prediction System | Academic Prototype</p>
+        <p><strong>SYNTHETIC DATA ONLY</strong> - Not validated on real patient data</p>
+        <p style="margin-top: 0.5rem;">Last Updated: 2026-12-08 | Submission Deadline: 2026-12-09</p>
+    </footer>
+</body>
+</html>

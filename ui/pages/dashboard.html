@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ward Overview - ICU Risk Prediction</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <style>
+    /* Dashboard-specific styles */
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-2);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      gap: var(--space-2);
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .unit-name {
+      font-weight: var(--font-weight-bold);
+      font-size: var(--font-size-lg);
+    }
+
+    /* Main Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+    }
+
+    /* Navigation */
+    .nav {
+      background: var(--color-surface);
+      border-right: 1px solid var(--color-border);
+      padding: var(--space-2);
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: var(--space-1) var(--space-2);
+      text-decoration: none;
+      color: var(--color-text);
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--space-1);
+    }
+
+    .nav-link:hover {
+      background: var(--color-background);
+    }
+
+    .nav-link[aria-current="page"] {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: var(--space-3);
+      max-width: var(--max-width);
+    }
+
+    /* Summary Row */
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+
+    .summary-card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .summary-card:hover {
+      border-color: var(--color-primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-card.active {
+      border-color: var(--color-primary);
+      background: rgba(25, 118, 210, 0.05);
+    }
+
+    .summary-card-count {
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--space-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-card-label {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+
+    /* Patient Table */
+    .table-container {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+    }
+
+    th {
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+
+    th:hover {
+      background: var(--color-background);
+    }
+
+    th[aria-sort]::after {
+      content: '';
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    th[aria-sort="ascending"]::after {
+      content: '▲';
+    }
+
+    th[aria-sort="descending"]::after {
+      content: '▼';
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+
+    tbody tr:hover {
+      background: var(--color-background);
+    }
+
+    .trend-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Patient Cards (mobile) */
+    .patient-cards {
+      display: none;
+    }
+
+    .patient-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      margin-bottom: var(--space-2);
+      cursor: pointer;
+    }
+
+    .patient-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .patient-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-1);
+    }
+
+    .patient-card-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-1);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+
+    /* States */
+    .skeleton {
+      animation: pulse 1.5s ease-in-out infinite;
+      background: linear-gradient(90deg, var(--neutral-2) 25%, var(--neutral-3) 50%, var(--neutral-2) 75%);
+      background-size: 200% 100%;
+      border-radius: var(--radius-sm);
+    }
+
+    @keyframes pulse {
+      0%, 100% { background-position: 200% 0; }
+      50% { background-position: 0 0; }
+    }
+
+    .skeleton-row {
+      height: 60px;
+      margin-bottom: 1px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-6);
+      color: var(--color-text-secondary);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: var(--z-nav);
+        display: flex;
+        border-right: none;
+        border-top: 1px solid var(--color-border);
+      }
+
+      .nav-link {
+        flex: 1;
+        flex-direction: column;
+        font-size: var(--font-size-xs);
+        text-align: center;
+      }
+
+      .main-content {
+        padding: var(--space-2);
+        padding-bottom: 80px; /* Space for bottom nav */
+      }
+
+      .table-container {
+        display: none;
+      }
+
+      .patient-cards {
+        display: block;
+      }
+
+      .top-bar {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .summary-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip to Content -->
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- Sample Data Banner (hidden by default) -->
+  <div id="sample-data-banner" class="sample-data-banner" style="display: none;">
+    ⚠️ SAMPLE DATA - Not connected to live system
+  </div>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <h1 class="unit-name">ICU Ward A</h1>
+      <span data-current-time>--:--</span>
+    </div>
+    <div class="top-bar-right">
+      <div data-connection-status>
+        <span class="status-dot status-dot--unknown"></span>
+        <span class="status-text">Connecting...</span>
+      </div>
+      <button id="theme-toggle" class="button button--secondary" aria-label="Toggle theme">
+        🌓
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="layout">
+    <!-- Navigation -->
+    <nav class="nav" aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-link" aria-current="page">
+        <span aria-hidden="true">📊</span>
+        <span>Ward</span>
+      </a>
+      <a href="patient_detail.html?id=P001" class="nav-link">
+        <span aria-hidden="true">👤</span>
+        <span>Patient</span>
+      </a>
+      <a href="risk_trends.html?id=P001" class="nav-link">
+        <span aria-hidden="true">📈</span>
+        <span>Trends</span>
+      </a>
+      <a href="mobile_alert.html" class="nav-link">
+        <span aria-hidden="true">🔔</span>
+        <span>Alerts</span>
+      </a>
+      <a href="admin_settings.html" class="nav-link">
+        <span aria-hidden="true">⚙️</span>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+      <h2>Ward Overview</h2>
+
+      <!-- Summary Row -->
+      <div class="summary-row">
+        <button class="summary-card" data-filter="CRITICAL">
+          <div class="summary-card-count" data-count="critical">0</div>
+          <div class="summary-card-label">CRITICAL</div>
+        </button>
+        <button class="summary-card" data-filter="HIGH">
+          <div class="summary-card-count" data-count="high">0</div>
+          <div class="summary-card-label">HIGH</div>
+        </button>
+        <button class="summary-card" data-filter="MODERATE">
+          <div class="summary-card-count" data-count="moderate">0</div>
+          <div class="summary-card-label">MODERATE</div>
+        </button>
+        <button class="summary-card" data-filter="LOW">
+          <div class="summary-card-count" data-count="low">0</div>
+          <div class="summary-card-label">LOW</div>
+        </button>
+        <button class="summary-card" data-filter="">
+          <div class="summary-card-count" data-count="total">0</div>
+          <div class="summary-card-label">Beds Occupied</div>
+        </button>
+      </div>
+
+      <!-- Alert Banner (shown when offline) -->
+      <div id="offline-banner" class="alert-banner alert-banner--warning" style="display: none;" role="alert">
+        <strong>No connection to API server.</strong> Showing sample data.
+      </div>
+
+      <!-- Patient Table (Desktop) -->
+      <div class="table-container">
+        <table id="patient-table" role="table" aria-label="Patient list">
+          <thead>
+            <tr>
+              <th scope="col" data-sort="bed">Bed</th>
+              <th scope="col" data-sort="patient_id">Patient ID</th>
+              <th scope="col" data-sort="top_outcome">Top Risk</th>
+              <th scope="col" data-sort="overall_score" aria-sort="descending">Score</th>
+              <th scope="col" data-sort="trend">Trend</th>
+              <th scope="col">Last Updated</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <!-- Loading skeletons -->
+            <tr><td colspan="6"><div class="skeleton skeleton-row"></div></td></tr>
+            <tr><td colspan="6"><div class="skeleton skeleton-row"></div></td></tr>
+            <tr><td colspan="6"><div class="skeleton skeleton-row"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Patient Cards (Mobile) -->
+      <div id="patient-cards" class="patient-cards">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state" style="display: none;">
+        <p><strong>No patients found</strong></p>
+        <p>No patients match the current filter.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/app.js"></script>
+  <script>
+    let allPatients = [];
+    let currentFilter = '';
+    let currentSort = { column: 'overall_score', direction: 'desc' };
+    let autoRefresh;
+
+    // Initialize
+    async function init() {
+      updateCurrentTime();
+      loadDashboard();
+
+      // Set up auto-refresh
+      autoRefresh = new AutoRefresh(loadDashboard, 30000);
+      autoRefresh.start();
+
+      // Set up filter buttons
+      document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          setFilter(filter);
+        });
+      });
+
+      // Set up sort headers
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const column = th.getAttribute('data-sort');
+          toggleSort(column);
+        });
+      });
+
+      // Theme toggle
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        Theme.toggle();
+      });
+    }
+
+    // Load dashboard data
+    async function loadDashboard() {
+      try {
+        const result = await API.getDashboardData();
+
+        if (result.ok) {
+          allPatients = result.data;
+
+          // Show/hide sample data banner
+          const banner = document.getElementById('sample-data-banner');
+          const offlineBanner = document.getElementById('offline-banner');
+          if (result.isSampleData) {
+            banner.style.display = 'block';
+            offlineBanner.style.display = 'block';
+          } else {
+            banner.style.display = 'none';
+            offlineBanner.style.display = 'none';
+          }
+
+          updateSummary();
+          renderPatients();
+        } else {
+          showError('Failed to load dashboard data');
+        }
+      } catch (error) {
+        console.error('Dashboard load error:', error);
+        showError(error.message);
+      }
+    }
+
+    // Update summary counts
+    function updateSummary() {
+      const counts = {
+        critical: 0,
+        high: 0,
+        moderate: 0,
+        low: 0
+      };
+
+      allPatients.forEach(p => {
+        const level = p.overall_risk.toLowerCase();
+        if (counts.hasOwnProperty(level)) {
+          counts[level]++;
+        }
+      });
+
+      document.querySelector('[data-count="critical"]').textContent = counts.critical;
+      document.querySelector('[data-count="high"]').textContent = counts.high;
+      document.querySelector('[data-count="moderate"]').textContent = counts.moderate;
+      document.querySelector('[data-count="low"]').textContent = counts.low;
+      document.querySelector('[data-count="total"]').textContent = allPatients.length;
+    }
+
+    // Set filter
+    function setFilter(filter) {
+      currentFilter = filter;
+
+      // Update active button
+      document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
+      });
+
+      renderPatients();
+    }
+
+    // Toggle sort
+    function toggleSort(column) {
+      if (currentSort.column === column) {
+        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSort.column = column;
+        currentSort.direction = 'desc';
+      }
+
+      // Update aria-sort
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        if (th.getAttribute('data-sort') === column) {
+          th.setAttribute('aria-sort', currentSort.direction === 'asc' ? 'ascending' : 'descending');
+        } else {
+          th.removeAttribute('aria-sort');
+        }
+      });
+
+      renderPatients();
+    }
+
+    // Render patients
+    function renderPatients() {
+      // Filter
+      let patients = currentFilter
+        ? allPatients.filter(p => p.overall_risk === currentFilter)
+        : allPatients;
+
+      // Sort
+      patients.sort((a, b) => {
+        let aVal = a[currentSort.column];
+        let bVal = b[currentSort.column];
+
+        if (typeof aVal === 'string') {
+          aVal = aVal.toLowerCase();
+          bVal = bVal.toLowerCase();
+        }
+
+        if (currentSort.direction === 'asc') {
+          return aVal > bVal ? 1 : -1;
+        } else {
+          return aVal < bVal ? 1 : -1;
+        }
+      });
+
+      // Render table
+      const tbody = document.getElementById('table-body');
+      const cards = document.getElementById('patient-cards');
+      const emptyState = document.getElementById('empty-state');
+
+      if (patients.length === 0) {
+        tbody.innerHTML = '';
+        cards.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      // Table rows
+      tbody.innerHTML = patients.map(p => {
+        const topOutcome = Object.entries(p.outcomes).reduce((a, b) => a[1] > b[1] ? a : b);
+
+        return `
+          <tr onclick="location.href='patient_detail.html?id=${p.patient_id}'" tabindex="0"
+              onkeypress="if(event.key==='Enter') location.href='patient_detail.html?id=${p.patient_id}'">
+            <td>${p.bed}</td>
+            <td>${p.patient_id}</td>
+            <td>${topOutcome[0].replace('_', ' ')}</td>
+            <td>
+              <strong class="number">${Format.score(p.overall_score)}</strong>
+              ${Format.riskBadge(p.overall_risk)}
+            </td>
+            <td>${Format.trendIndicator(p.trend)}</td>
+            <td>${Format.relativeTime(p.last_updated)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Mobile cards
+      cards.innerHTML = patients.map(p => {
+        const topOutcome = Object.entries(p.outcomes).reduce((a, b) => a[1] > b[1] ? a : b);
+
+        return `
+          <div class="patient-card" onclick="location.href='patient_detail.html?id=${p.patient_id}'">
+            <div class="patient-card-header">
+              <strong>${p.bed} - ${p.patient_id}</strong>
+              ${Format.riskBadge(p.overall_risk)}
+            </div>
+            <div class="patient-card-meta">
+              <div>Score: <strong class="number">${Format.score(p.overall_score)}</strong></div>
+              <div>Trend: ${Format.trendIndicator(p.trend)}</div>
+              <div>Top Risk: ${topOutcome[0].replace('_', ' ')}</div>
+              <div>${Format.relativeTime(p.last_updated)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Update current time
+    function updateCurrentTime() {
+      const timeEl = document.querySelector('[data-current-time]');
+      if (timeEl) {
+        timeEl.textContent = new Date().toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+    }
+
+    // Show error
+    function showError(message) {
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align: center; padding: var(--space-4); color: var(--color-error);">
+            <strong>Error loading data:</strong> ${message}
+          </td>
+        </tr>
+      `;
+    }
+
+    // Start
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

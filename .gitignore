@@ -1,0 +1,25 @@
+# Virtual environment & Python cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Secrets & environment variables
+.env
+
+# Large datasets, local databases & logs
+*.csv
+*.parquet
+*.db
+*.sqlite3
+*.log
+
+# OS & VS Code settings
+.DS_Store
+Thumbs.db
+.vscode/
+config/database.ini
+.claude/
+
+*.npy
+*.npz

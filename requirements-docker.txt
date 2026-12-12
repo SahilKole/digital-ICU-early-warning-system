@@ -1,0 +1,31 @@
+# ICU Risk Prediction API - Pinned Dependencies for Docker
+# Versions verified in current environment (Python 3.11.9)
+
+# API Framework
+fastapi==0.141.1
+uvicorn==0.52.4
+pydantic==2.13.4
+pydantic_core==2.46.4
+
+# Machine Learning - Core
+numpy==2.4.6
+pandas==3.0.5
+scikit-learn==1.9.0
+
+# Deep Learning
+tensorflow==2.21.0
+keras==3.15.1
+
+# Explainability
+shap==0.51.0
+
+# Utilities
+python-dotenv==1.0.0
+pyyaml==6.0
+
+# Testing (optional, can be removed for production)
+pytest==7.3.0
+httpx==0.27.2
+
+# Additional dependencies for inference
+scipy>=1.10.0

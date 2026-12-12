@@ -1,0 +1,38 @@
+﻿API SMOKE TEST - Real HTTP Calls
+Date: 2026-12-08 13:05
+Server: http://127.0.0.1:8000
+
+============================================================
+
+1. GET /health
+{"status":"healthy","models_loaded":true} HTTP_STATUS:200
+
+============================================================
+
+
+2. GET /models/info
+{"models_loaded":true,"feature_count":77,"outcome_names":["sepsis","respiratory_failure","aki","cardiac","mortality"]} HTTP_STATUS:200
+
+============================================================
+
+3. GET /patients
+{"patients":[{"patient_id":"P001","bed_number":"ICU-1","age":65,"sex":"M","admission_hours":24,"overall_score":75,"risk_level":"HIGH","sepsis_prob":0.75,"resp_failure_prob":0.35,"aki_prob":0.45,"cardiac_prob":0.2,"mortality_prob":0.55,"trend":"rising","last_updated":"2026-12-07T17:36:25.784278","sample_data":true},{"patient_id":"P002","bed_number":"ICU-2","age":52,"sex":"F","admission_hours":12,"overall_score":45,"risk_level":"MODERATE","sepsis_prob":0.25,"resp_failure_prob":0.45,"aki_prob":0.3,"cardiac_prob":0.15,"mortality_prob":0.2,"trend":"stable","last_updated":"2026-12-07T17:36:25.784278","sample_data":true},{"patient_id":"P003","bed_number":"ICU-3","age":78,"sex":"M","admission_hours":48,"overall_score":25,"risk_level":"LOW","sepsis_prob":0.15,"resp_failure_prob":0.1,"aki_prob":0.25,"cardiac_prob":0.12,"mortality_prob":0.18,"trend":"falling","last_updated":"2026-12-07T17:36:25.784278","sample_data":true},{"patient_id":"P004","bed_number":"ICU-4","age":45,"sex":"F","admission_hours":6,"overall_score":88,"risk_level":"CRITICAL","sepsis_prob":0.82,"resp_failure_prob":0.64,"aki_prob":0.58,"cardiac_prob":0.45,"mortality_prob":0.68,"trend":"rising","last_updated":"2026-12-07T17:36:25.784278","sample_data":true}],"count":4,"timestamp":"2026-12-08T13:05:56.091310","sample_data":true} HTTP_STATUS:200
+
+============================================================
+
+4. GET /patients/P001
+{"patient_id":"P001","bed_number":"ICU-1","age":65,"sex":"M","admission_hours":24,"overall_score":75,"risk_level":"HIGH","sepsis_prob":0.75,"resp_failure_prob":0.35,"aki_prob":0.45,"cardiac_prob":0.2,"mortality_prob":0.55,"trend":"rising","last_updated":"2026-12-07T17:36:25.784278","sample_data":true,"confidence":0.95,"model_version":"1.0-phase3","outcomes":{"sepsis":0.75,"respiratory_failure":0.35,"aki":0.45,"cardiac":0.2,"mortality":0.55},"top_risk_factors":[{"feature":"lactate","value":3.5,"direction":"increases","importance":0.15},{"feature":"temperature","value":39.2,"direction":"increases","importance":0.12},{"feature":"heart_rate","value":125,"direction":"increases","importance":0.1},{"feature":"wbc_count","value":16.5,"direction":"increases","importance":0.08},{"feature":"creatinine","value":2.1,"direction":"increases","importance":0.07}],"recommendations":[{"urgency":"ASAP","text":"Continue close monitoring of vital signs","reason":"Moderate risk (score 75)"},{"urgency":"ROUTINE","text":"Review fluid balance and adjust as needed","reason":"Standard ICU care"}]} HTTP_STATUS:200
+
+============================================================
+
+5. GET /patients/UNKNOWN (expect 404)
+{"detail":"Patient UNKNOWN not found"} HTTP_STATUS:404
+
+============================================================
+
+6. POST /predict (with sample data)
+{"patient_id":"TEST001","overall_risk":"LOW","outcomes":{"sepsis":0.1,"respiratory_failure":0.2,"aki":0.05,"cardiac":0.15,"mortality":0.02},"top_risk_factors":[],"recommendations":[],"processing_time_ms":1.0266304016113281} HTTP_STATUS:200
+
+============================================================
+
+SMOKE TEST COMPLETE

@@ -1,0 +1,117 @@
+{
+    "patient_id": "PATIENT_1004",
+    "timestamp": "2026-08-25 10:47:01",
+    "risk_scores": {
+        "sepsis": 0.8490064254783122,
+        "respiratory_failure": 0.865206079964297,
+        "aki": 0.6442995585266734,
+        "cardiac": 0.8567654008443903,
+        "mortality": 0.5519926746097281
+    },
+    "top_features": [
+        {
+            "name": "lactate",
+            "value": 3.415606723820276
+        },
+        {
+            "name": "heart_rate",
+            "value": 127
+        }
+    ],
+    "recommendations": [
+        {
+            "outcome": "sepsis",
+            "risk_level": "CRITICAL",
+            "interventions": [
+                {
+                    "action": "Obtain blood cultures",
+                    "urgency": "STAT",
+                    "rationale": "Elevated lactate indicating hypoperfusion"
+                },
+                {
+                    "action": "Start broad-spectrum antibiotics within 1 hour",
+                    "urgency": "STAT",
+                    "rationale": "Sepsis protocol"
+                },
+                {
+                    "action": "CBC with differential",
+                    "urgency": "URGENT",
+                    "rationale": "Abnormal WBC count"
+                },
+                {
+                    "action": "Consider infectious workup",
+                    "urgency": "URGENT",
+                    "rationale": "Identify source of infection"
+                }
+            ],
+            "monitoring": [
+                "Monitor temperature q30min",
+                "Urine output q1h",
+                "Repeat cultures if no improvement in 48h",
+                "Lactate q2h"
+            ],
+            "escalation": "Immediate attending notification required. Consider rapid response team activation."
+        },
+        {
+            "outcome": "respiratory_failure",
+            "risk_level": "CRITICAL",
+            "interventions": [],
+            "monitoring": [
+                "SpO2 continuous",
+                "ABG q4h",
+                "Chest X-ray q12h"
+            ],
+            "escalation": "Immediate attending notification required. Consider rapid response team activation."
+        },
+        {
+            "outcome": "aki",
+            "risk_level": "CRITICAL",
+            "interventions": [],
+            "monitoring": [
+                "Daily weight",
+                "Strict I&O",
+                "BMP q6h"
+            ],
+            "escalation": "Immediate attending notification required. Consider rapid response team activation."
+        },
+        {
+            "outcome": "cardiac",
+            "risk_level": "CRITICAL",
+            "interventions": [
+                {
+                    "action": "12-lead ECG stat",
+                    "urgency": "STAT",
+                    "rationale": "Abnormal heart rate"
+                }
+            ],
+            "monitoring": [
+                "Continuous telemetry",
+                "Echo if new findings",
+                "Troponin q6h"
+            ],
+            "escalation": "Immediate attending notification required. Consider rapid response team activation."
+        },
+        {
+            "outcome": "mortality",
+            "risk_level": "CRITICAL",
+            "interventions": [
+                {
+                    "action": "ICU attending review",
+                    "urgency": "STAT",
+                    "rationale": "High risk of mortality"
+                },
+                {
+                    "action": "Goals of care discussion",
+                    "urgency": "URGENT",
+                    "rationale": "Establish care alignment"
+                }
+            ],
+            "monitoring": [
+                "Nursing 1:1 if critical",
+                "Hourly vital signs"
+            ],
+            "escalation": "Immediate attending notification required. Consider rapid response team activation."
+        }
+    ],
+    "model_details": "Ensemble Model V1"
+}

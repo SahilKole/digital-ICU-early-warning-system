@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ICU Patient Risk Report - PATIENT_1001</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+        .header { background-color: #0b3c5d; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .badge { padding: 5px 10px; border-radius: 15px; font-weight: bold; color: white; display: inline-block; }
+        .badge-CRITICAL { background-color: #d9534f; }
+        .badge-HIGH { background-color: #f0ad4e; }
+        .badge-MODERATE { background-color: #5bc0de; }
+        .badge-LOW { background-color: #5cb85c; }
+        .urgency-STAT { color: #d9534f; font-weight: bold; }
+        .urgency-URGENT { color: #f0ad4e; font-weight: bold; }
+        .urgency-ROUTINE { color: #5cb85c; font-weight: bold; }
+        .section { margin-bottom: 30px; border: 1px solid #ddd; padding: 15px; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f9f9f9; }
+        .bar-container { width: 100%; background-color: #e0e0e0; border-radius: 4px; }
+        .bar { height: 20px; border-radius: 4px; }
+        .img-container { text-align: center; margin-top: 20px; }
+        .img-container img { max-width: 100%; height: auto; border: 1px solid #ddd; }
+        .footer { font-size: 0.8em; color: #777; margin-top: 40px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2>ICU Patient Risk Report</h2>
+        <p>Patient ID: PATIENT_1001 | Generated: 2026-08-25 10:47:01</p>
+    </div>
+
+    <div class="section">
+        <h3>Risk Overview</h3>
+        <p>Overall Risk Level: <span class="badge badge-CRITICAL">CRITICAL</span></p>
+        
+        <table style="width: 50%;">
+            <tr><th>Outcome</th><th>Probability</th><th>Risk Bar</th></tr>
+            
+            <tr>
+                <td>Sepsis</td>
+                <td>19.8%</td>
+                <td>
+                    <div class="bar-container">
+                        <div class="bar" style="width: 19.794611039540186%; background-color: #5cb85c;"></div>
+                    </div>
+                </td>
+            </tr>
+            
+            <tr>
+                <td>Respiratory_failure</td>
+                <td>42.5%</td>
+                <td>
+                    <div class="bar-container">
+                        <div class="bar" style="width: 42.545797224614624%; background-color: #f0ad4e;"></div>
+                    </div>
+                </td>
+            </tr>
+            
+            <tr>
+                <td>Aki</td>
+                <td>13.5%</td>
+                <td>
+                    <div class="bar-container">
+                        <div class="bar" style="width: 13.491795176812493%; background-color: #5cb85c;"></div>
+                    </div>
+                </td>
+            </tr>
+            
+            <tr>
+                <td>Cardiac</td>
+                <td>88.3%</td>
+                <td>
+                    <div class="bar-container">
+                        <div class="bar" style="width: 88.33939002989416%; background-color: #d9534f;"></div>
+                    </div>
+                </td>
+            </tr>
+            
+            <tr>
+                <td>Mortality</td>
+                <td>45.3%</td>
+                <td>
+                    <div class="bar-container">
+                        <div class="bar" style="width: 45.33711717718314%; background-color: #f0ad4e;"></div>
+                    </div>
+                </td>
+            </tr>
+            
+        </table>
+    </div>
+
+    <div class="section">
+        <h3>Top Risk Factors</h3>
+        <table>
+            <tr><th>Feature</th><th>Importance / Value</th></tr>
+            
+            <tr>
+                <td>lactate</td>
+                <td>2.6055133946511484</td>
+            </tr>
+            
+            <tr>
+                <td>heart_rate</td>
+                <td>65</td>
+            </tr>
+            
+        </table>
+    </div>
+
+    <div class="section">
+        <h3>Clinical Recommendations</h3>
+        
+        <h4>Cardiac (CRITICAL)</h4>
+        <p><strong>Escalation:</strong> Immediate attending notification required. Consider rapid response team activation.</p>
+        
+        <h5>Interventions</h5>
+        <ul>
+            
+            <li>No specific interventions at this time.</li>
+        </ul>
+        
+        <h5>Monitoring</h5>
+        <ul>
+            
+            <li>Continuous telemetry</li>
+            
+            <li>Echo if new findings</li>
+            
+            <li>Troponin q6h</li>
+            
+            
+        </ul>
+        
+    </div>
+
+    <div class="section">
+        <h3>Model Explanations</h3>
+        
+        <div class="img-container">
+            <h4>SHAP Feature Importance</h4>
+            <img src="C:\Users\91960\OneDrive\Desktop\EDI PROJECT\plots\phase4\shap_PATIENT_1001.png" alt="SHAP Plot">
+        </div>
+        
+        
+        <div class="img-container">
+            <h4>Attention Weights over Time</h4>
+            <img src="C:\Users\91960\OneDrive\Desktop\EDI PROJECT\plots\phase4\attention_PATIENT_1001.png" alt="Attention Plot">
+        </div>
+        
+    </div>
+
+    <div class="footer">
+        Generated by ICU Deterioration Prediction System. Not a substitute for clinical judgment.
+    </div>
+</body>
+</html>

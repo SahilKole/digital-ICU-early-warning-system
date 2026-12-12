@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Settings - ICU Risk Prediction</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <style>
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-2);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .main-content {
+      padding: var(--space-3);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .settings-section {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .settings-section h2 {
+      margin-bottom: var(--space-2);
+      padding-bottom: var(--space-1);
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .form-group {
+      margin-bottom: var(--space-2);
+    }
+
+    .form-label {
+      display: block;
+      font-weight: var(--font-weight-medium);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px var(--space-2);
+      font-size: var(--font-size-base);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-background);
+      color: var(--color-text);
+      font-family: var(--font-family);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    .form-input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .form-help {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+      margin-top: 4px;
+    }
+
+    .threshold-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-2);
+    }
+
+    .info-grid {
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-1) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .info-label {
+      color: var(--color-text-secondary);
+    }
+
+    .info-value {
+      font-weight: var(--font-weight-medium);
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px var(--space-2);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-sm);
+    }
+
+    .status-indicator--connected {
+      background: var(--risk-low-bg);
+      color: var(--risk-low);
+    }
+
+    .status-indicator--disconnected {
+      background: var(--neutral-2);
+      color: var(--color-text-secondary);
+    }
+
+    .save-message {
+      padding: var(--space-2);
+      border-radius: var(--radius-sm);
+      margin-top: var(--space-2);
+      display: none;
+    }
+
+    .save-message--success {
+      background: var(--risk-low-bg);
+      color: var(--risk-low);
+      border: 1px solid var(--risk-low-border);
+    }
+
+    .save-message--error {
+      background: var(--risk-critical-bg);
+      color: var(--risk-critical);
+      border: 1px solid var(--risk-critical-border);
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <div class="top-bar">
+    <div>
+      <a href="dashboard.html" class="button button--secondary">← Back to Ward</a>
+    </div>
+    <div style="display: flex; align-items: center; gap: var(--space-2);">
+      <span data-current-time>--:--</span>
+      <button id="theme-toggle" class="button button--secondary" aria-label="Toggle theme">🌓</button>
+    </div>
+  </div>
+
+  <main id="main-content" class="main-content">
+    <h1>Admin Settings</h1>
+
+    <!-- Risk Thresholds -->
+    <div class="settings-section">
+      <h2>Risk Score Thresholds</h2>
+      <p class="form-help" style="margin-bottom: var(--space-2);">
+        Configure risk level thresholds (0-100). Must maintain: CRITICAL > HIGH > MODERATE > 0
+      </p>
+
+      <form id="threshold-form">
+        <div class="threshold-inputs">
+          <div class="form-group">
+            <label for="threshold-critical" class="form-label">CRITICAL (≥)</label>
+            <input type="number" id="threshold-critical" class="form-input" min="0" max="100" required>
+          </div>
+          <div class="form-group">
+            <label for="threshold-high" class="form-label">HIGH (≥)</label>
+            <input type="number" id="threshold-high" class="form-input" min="0" max="100" required>
+          </div>
+          <div class="form-group">
+            <label for="threshold-moderate" class="form-label">MODERATE (≥)</label>
+            <input type="number" id="threshold-moderate" class="form-input" min="0" max="100" required>
+          </div>
+          <div class="form-group">
+            <label for="threshold-low" class="form-label">LOW (≥)</label>
+            <input type="number" id="threshold-low" class="form-input" value="0" disabled>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--space-2);">
+          <button type="submit" class="button button--primary">Save Thresholds</button>
+          <button type="button" id="reset-thresholds" class="button button--secondary">Reset to Default</button>
+        </div>
+
+        <div id="threshold-message" class="save-message"></div>
+      </form>
+    </div>
+
+    <!-- Model Information -->
+    <div class="settings-section">
+      <h2>Model Information</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Model Version</span>
+          <span class="info-value" id="model-version">1.0-phase3</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Training Data</span>
+          <span class="info-value">MIMIC-IV ICU cohort (2019-2023)</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Last Evaluation</span>
+          <span class="info-value">2026-10-17</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Ensemble Method</span>
+          <span class="info-value">Simple Average (validation-selected)</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Features</span>
+          <span class="info-value">77 clinical variables</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Test Performance (P95)</span>
+          <span class="info-value">452.6 ms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Sources -->
+    <div class="settings-section">
+      <h2>Data Source Status</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">EHR Integration</span>
+          <span class="status-indicator status-indicator--disconnected">
+            <span class="status-dot status-dot--offline"></span>
+            Not Connected
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Lab System</span>
+          <span class="status-indicator status-indicator--disconnected">
+            <span class="status-dot status-dot--offline"></span>
+            Not Connected
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Patient Monitor</span>
+          <span class="status-indicator status-indicator--disconnected">
+            <span class="status-dot status-dot--offline"></span>
+            Not Connected
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">API Server</span>
+          <span id="api-status" class="status-indicator status-indicator--disconnected">
+            <span class="status-dot status-dot--offline"></span>
+            Checking...
+          </span>
+        </div>
+      </div>
+      <p class="form-help" style="margin-top: var(--space-2);">
+        This is a prototype system. In production, these would show real connection status to hospital systems.
+      </p>
+    </div>
+  </main>
+
+  <script src="../assets/app.js"></script>
+  <script>
+    const DEFAULT_THRESHOLDS = {
+      critical: 80,
+      high: 60,
+      moderate: 40,
+      low: 0
+    };
+
+    async function init() {
+      loadThresholds();
+      checkAPIStatus();
+
+      document.getElementById('threshold-form').addEventListener('submit', saveThresholds);
+      document.getElementById('reset-thresholds').addEventListener('click', resetThresholds);
+      document.getElementById('theme-toggle').addEventListener('click', () => Theme.toggle());
+
+      // Update time
+      setInterval(() => {
+        const timeEl = document.querySelector('[data-current-time]');
+        if (timeEl) {
+          timeEl.textContent = new Date().toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        }
+      }, 60000);
+    }
+
+    function loadThresholds() {
+      const saved = Storage.get('risk_thresholds', DEFAULT_THRESHOLDS);
+
+      document.getElementById('threshold-critical').value = saved.critical;
+      document.getElementById('threshold-high').value = saved.high;
+      document.getElementById('threshold-moderate').value = saved.moderate;
+    }
+
+    function saveThresholds(e) {
+      e.preventDefault();
+
+      const critical = parseInt(document.getElementById('threshold-critical').value);
+      const high = parseInt(document.getElementById('threshold-high').value);
+      const moderate = parseInt(document.getElementById('threshold-moderate').value);
+
+      // Validate
+      if (critical <= high) {
+        showMessage('CRITICAL must be greater than HIGH', 'error');
+        return;
+      }
+      if (high <= moderate) {
+        showMessage('HIGH must be greater than MODERATE', 'error');
+        return;
+      }
+      if (moderate < 0) {
+        showMessage('MODERATE must be at least 0', 'error');
+        return;
+      }
+
+      const thresholds = { critical, high, moderate, low: 0 };
+
+      try {
+        const success = Storage.set('risk_thresholds', thresholds);
+
+        if (success) {
+          showMessage('Thresholds saved successfully', 'success');
+        } else {
+          showMessage('Failed to save: localStorage may be blocked', 'error');
+        }
+      } catch (error) {
+        showMessage(`Save failed: ${error.message}`, 'error');
+      }
+    }
+
+    function resetThresholds() {
+      document.getElementById('threshold-critical').value = DEFAULT_THRESHOLDS.critical;
+      document.getElementById('threshold-high').value = DEFAULT_THRESHOLDS.high;
+      document.getElementById('threshold-moderate').value = DEFAULT_THRESHOLDS.moderate;
+
+      Storage.set('risk_thresholds', DEFAULT_THRESHOLDS);
+      showMessage('Thresholds reset to defaults', 'success');
+    }
+
+    function showMessage(text, type) {
+      const messageEl = document.getElementById('threshold-message');
+      messageEl.textContent = text;
+      messageEl.className = `save-message save-message--${type}`;
+      messageEl.style.display = 'block';
+
+      setTimeout(() => {
+        messageEl.style.display = 'none';
+      }, 5000);
+    }
+
+    async function checkAPIStatus() {
+      const statusEl = document.getElementById('api-status');
+
+      try {
+        const result = await API.checkHealth();
+
+        if (result.ok) {
+          statusEl.className = 'status-indicator status-indicator--connected';
+          statusEl.innerHTML = `
+            <span class="status-dot status-dot--online"></span>
+            Connected
+          `;
+        } else {
+          statusEl.className = 'status-indicator status-indicator--disconnected';
+          statusEl.innerHTML = `
+            <span class="status-dot status-dot--offline"></span>
+            Not Connected
+          `;
+        }
+      } catch (error) {
+        statusEl.className = 'status-indicator status-indicator--disconnected';
+        statusEl.innerHTML = `
+          <span class="status-dot status-dot--offline"></span>
+          Not Connected
+        `;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+﻿python : WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+At line:1 char:352
++ ... EDI PROJECT"; python scripts/phase3/diagnose_ensemble.py 2>&1 | Tee-O ...
++                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: All lo...itten to STDERR:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+I0000 00:00:1792137452.457247    7784 port.cc:153] oneDNN custom operations are on. You may see slightly different 
+numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the 
+environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1792137458.105133    7784 port.cc:153] oneDNN custom operations are on. You may see slightly different 
+numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the 
+environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1792137460.174145    7784 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available 
+CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with 
+the appropriate compiler flags.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if 
+CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+E0000 00:00:1792137462.057062    7784 util.cc:131] oneDNN supports DT_BOOL only on platforms with AVX-512. Falling 
+back to the default Eigen-based implementation if present.
+WARNING:tensorflow:From 
+C:\Users\91960\AppData\Local\Programs\Python\Python311\Lib\site-packages\keras\src\backend\tensorflow\core.py:233: The 
+name tf.placeholder is deprecated. Please use tf.compat.v1.placeholder instead.
+
+C:\Users\91960\AppData\Local\Programs\Python\Python311\Lib\site-packages\keras\src\layers\layer.py:1039: UserWarning: 
+Layer 'attention_layer' (of type AttentionLayer) was passed an input with a mask attached to it. However, this layer 
+does not support masking and will therefore destroy the mask information. Downstream layers will not see the mask.
+  warnings.warn(
+================================================================================
+ENSEMBLE DIAGNOSTIC REPORT
+================================================================================
+
+TEST 1: SIGN INVERSION CHECK
+================================================================================
+
+Computing AUROC for both p and (1-p) on test set...
+
+Outcome              AUROC(p)     AUROC(1-p)   Sign Issue?    
+--------------------------------------------------------------------------------
+sepsis               0.7529       0.2471       NO             
+respiratory_failure  0.3790       0.6210       YES ⚠️         
+aki                  0.8264       0.1736       NO             
+cardiac              0.3446       0.6554       YES ⚠️         
+mortality            0.3758       0.6242       YES ⚠️         
+
+FINDING: 3/5 outcomes show sign inversion
+
+⚠️ SIGN INVERSION DETECTED!
+When AUROC(1-p) > 0.55 and > AUROC(p), predictions are sign-inverted.
+
+
+TEST 2: ROW ORDER ALIGNMENT CHECK
+================================================================================
+
+Validation set patient IDs (first 10):
+[30263, 30157, 30885, 30562, 30483, 30095, 30327, 30474, 30436, 30683]
+
+Note: Test/Val splits are at PATIENT level, but predictions are at WINDOW level.
+Without patient_id in the numpy arrays, we cannot directly verify row order.
+However, we can check the data creation pipeline:
+
+From 07_create_sequences.py (lines 99-114):
+
+    for split_name, p_ids in splits.items():
+        for pid in tqdm(p_ids, desc=f'{split_name} split'):
+            if pid not in stay_groups.groups: continue
+            stay_data = stay_groups.get_group(pid)
+            outcomes = labels_dict.get(pid, {})
+            X_stay, y_stay, feats = create_windows_for_stay(...)
+            X_dict[split_name].append(X_stay)
+            y_dict[split_name].append(y_stay)
+
+    for k in X_dict.keys():
+        X_dict[k] = np.concatenate(X_dict[k], axis=0)
+        y_dict[k] = np.concatenate(y_dict[k], axis=0)
+
+FINDING: Windows are created in the order patients appear in the split.
+         All windows from patient 1, then all from patient 2, etc.
+         Concatenated in the same order for both X and y.
+
+✓ ROW ORDER: Consistent by construction (X and y created together)
+
+
+TEST 3: TRAINING DATA SOURCE CHECK
+================================================================================
+
+From scripts/phase3/training_pipeline.py (lines 72-82):
+
+    X_meta_val = self.ensemble.create_meta_features(
+        self.predictions['XGBoost']['val'],
+        self.predictions['LSTM']['val'],
+        self.predictions['Attention-LSTM']['val']
+    )
+    self.ensemble.train(X_meta_val, y_val)
+
+FINDING: Ensemble meta-learner trained on VALIDATION predictions (y_val).
+
+Verification via dimensions:
+  y_val shape: (6595, 5)
+  y_test shape: (6632, 5)
+  Validation windows: 6595
+  Test windows: 6632
+
+Testing ensemble on VALIDATION set (what it was trained on):
+
+Outcome              Val AUROC    Test AUROC   Difference  
+--------------------------------------------------------------------------------
+sepsis               0.8058       0.7529            -0.0529
+respiratory_failure  0.3635       0.3790            +0.0155
+aki                  0.8690       0.8264            -0.0426
+cardiac              0.4653       0.3446            -0.1207
+mortality            0.3622       0.3758            +0.0136
+
+If validation AUROC >> test AUROC, suggests overfitting.
+If validation AUROC is also bad, suggests fundamental training issue.
+
+
+TEST 4: BASE MODEL PREDICTIONS SANITY CHECK
+================================================================================
+
+Checking if base models give reasonable predictions to meta-learner:
+
+First 5 test samples - Base model predictions:
+
+Sample 0:
+  True labels: [0 0 0 0 0]
+  XGBoost:     [0.0001, 0.0000, 0.0000, 0.0000, 0.0000]
+  LSTM:        [0.0032, 0.0016, 0.0026, 0.0025, 0.0018]
+  Attention:   [0.0004, 0.0000, 0.0001, 0.0001, 0.0000]
+  Ensemble:    [0.0181, 0.0101, 0.0160, 0.0096, 0.0101]
+
+Sample 1:
+  True labels: [0 0 0 0 0]
+  XGBoost:     [0.0007, 0.0000, 0.0000, 0.0000, 0.0000]
+  LSTM:        [0.0034, 0.0014, 0.0025, 0.0025, 0.0016]
+  Attention:   [0.0006, 0.0000, 0.0001, 0.0001, 0.0000]
+  Ensemble:    [0.0182, 0.0101, 0.0160, 0.0096, 0.0101]
+
+Sample 2:
+  True labels: [0 0 0 0 0]
+  XGBoost:     [0.0008, 0.0000, 0.0005, 0.0000, 0.0000]
+  LSTM:        [0.0034, 0.0014, 0.0025, 0.0027, 0.0015]
+  Attention:   [0.0011, 0.0000, 0.0002, 0.0002, 0.0001]
+  Ensemble:    [0.0183, 0.0101, 0.0160, 0.0096, 0.0101]
+
+Sample 3:
+  True labels: [0 0 0 0 0]
+  XGBoost:     [0.0044, 0.0000, 0.0027, 0.0000, 0.0000]
+  LSTM:        [0.0086, 0.0017, 0.0046, 0.0037, 0.0018]
+  Attention:   [0.0061, 0.0003, 0.0015, 0.0010, 0.0003]
+  Ensemble:    [0.0193, 0.0101, 0.0163, 0.0096, 0.0101]
+
+Sample 4:
+  True labels: [0 0 0 0 0]
+  XGBoost:     [0.0035, 0.0001, 0.0048, 0.0000, 0.0001]
+  LSTM:        [0.0192, 0.0027, 0.0110, 0.0055, 0.0027]
+  Attention:   [0.0179, 0.0012, 0.0059, 0.0033, 0.0011]
+  Ensemble:    [0.0212, 0.0101, 0.0169, 0.0096, 0.0101]
+
+
+Checking prediction distributions:
+
+Model                Mean       Std        Min        Max       
+--------------------------------------------------------------------------------
+XGBoost              0.0044     0.0198     0.0000     0.5588    
+LSTM                 0.0241     0.0266     0.0013     0.2109    
+Attention-LSTM       0.0222     0.0347     0.0000     0.2986    
+Ensemble             0.0167     0.0140     0.0095     0.3020    
+
+
+================================================================================
+DIAGNOSTIC SUMMARY
+================================================================================
+
+1. Sign Inversion: See Test 1 results above
+2. Row Order: ✓ Verified consistent by construction
+3. Training Data: ✓ Confirmed using validation set (correct)
+
+Recommendation: Focus on Test 1 (sign inversion) and Test 4 (prediction distributions)
+

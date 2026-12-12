@@ -1,0 +1,67 @@
+{
+    "patient_id": "PATIENT_1000",
+    "timestamp": "2026-08-25 10:47:01",
+    "risk_scores": {
+        "sepsis": 0.21555215115305382,
+        "respiratory_failure": 0.6432996655305969,
+        "aki": 0.2476652138832055,
+        "cardiac": 0.5324465881077918,
+        "mortality": 0.6108551245938993
+    },
+    "top_features": [
+        {
+            "name": "lactate",
+            "value": 2.2969934370287257
+        },
+        {
+            "name": "heart_rate",
+            "value": 116
+        }
+    ],
+    "recommendations": [
+        {
+            "outcome": "respiratory_failure",
+            "risk_level": "HIGH",
+            "interventions": [],
+            "monitoring": [
+                "SpO2 continuous",
+                "ABG q4h",
+                "Chest X-ray q12h"
+            ],
+            "escalation": "Notify attending physician within 30 minutes. Increase monitoring frequency."
+        },
+        {
+            "outcome": "cardiac",
+            "risk_level": "HIGH",
+            "interventions": [],
+            "monitoring": [
+                "Continuous telemetry",
+                "Echo if new findings",
+                "Troponin q6h"
+            ],
+            "escalation": "Notify attending physician within 30 minutes. Increase monitoring frequency."
+        },
+        {
+            "outcome": "mortality",
+            "risk_level": "HIGH",
+            "interventions": [
+                {
+                    "action": "ICU attending review",
+                    "urgency": "STAT",
+                    "rationale": "High risk of mortality"
+                },
+                {
+                    "action": "Goals of care discussion",
+                    "urgency": "URGENT",
+                    "rationale": "Establish care alignment"
+                }
+            ],
+            "monitoring": [
+                "Nursing 1:1 if critical",
+                "Hourly vital signs"
+            ],
+            "escalation": "Notify attending physician within 30 minutes. Increase monitoring frequency."
+        }
+    ],
+    "model_details": "Ensemble Model V1"
+}

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Critical Alert - ICU Risk Prediction</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <style>
+    /* Mobile-optimized layout (375px target) */
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 375px;
+      margin: 0 auto;
+    }
+
+    /* Alert Card */
+    .alert-container {
+      flex: 1;
+      padding: var(--space-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .alert-card {
+      background: var(--color-surface);
+      border: 2px solid var(--risk-critical-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .alert-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      margin-bottom: var(--space-2);
+    }
+
+    .alert-icon {
+      font-size: 24px;
+      color: var(--risk-critical);
+    }
+
+    .alert-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      color: var(--risk-critical);
+    }
+
+    .patient-info {
+      margin-bottom: var(--space-2);
+    }
+
+    .patient-name {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--space-1);
+    }
+
+    .patient-meta {
+      display: flex;
+      gap: var(--space-2);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+
+    .risk-panel {
+      background: var(--risk-critical-bg);
+      border: 1px solid var(--risk-critical-border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+
+    .risk-score {
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--risk-critical);
+      margin-bottom: var(--space-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .risk-label {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-medium);
+      color: var(--risk-critical);
+    }
+
+    .outcome-list {
+      margin-bottom: var(--space-2);
+    }
+
+    .outcome-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-1) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .outcome-item:last-child {
+      border-bottom: none;
+    }
+
+    .outcome-name {
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .outcome-value {
+      font-size: var(--font-size-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .recommendations {
+      margin-bottom: var(--space-2);
+    }
+
+    .recommendations h3 {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--space-1);
+    }
+
+    .recommendation-item {
+      font-size: var(--font-size-sm);
+      padding: var(--space-1) 0;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-1);
+    }
+
+    .recommendation-item::before {
+      content: "•";
+      font-weight: var(--font-weight-bold);
+    }
+
+    /* Action Buttons - minimum 44px tall for touch */
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .button {
+      min-height: 44px;
+      width: 100%;
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-medium);
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+    }
+
+    .button--primary {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .button--primary:hover {
+      background: var(--color-primary-hover);
+    }
+
+    .button--secondary {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-text);
+    }
+
+    .button--secondary:hover {
+      background: var(--color-surface);
+    }
+
+    .button:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Alert timestamp */
+    .alert-time {
+      text-align: center;
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+      padding: var(--space-1);
+    }
+
+    /* Acknowledgement status */
+    .ack-status {
+      padding: var(--space-2);
+      background: var(--color-surface);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      font-size: var(--font-size-sm);
+      margin-top: var(--space-2);
+    }
+
+    .ack-status.acknowledged {
+      background: var(--risk-low-bg);
+      color: var(--risk-low);
+      border: 1px solid var(--risk-low-border);
+    }
+
+    /* Connection status banner */
+    .status-banner {
+      padding: var(--space-1);
+      text-align: center;
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .status-banner--offline {
+      background: var(--status-offline);
+      color: white;
+    }
+
+    .status-banner--sample {
+      background: var(--color-warning);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to alert</a>
+
+  <!-- Sample Data Banner -->
+  <div id="sampleDataBanner" class="status-banner status-banner--sample" style="display: none;">
+    SAMPLE DATA - Demo Mode
+  </div>
+
+  <!-- Offline Banner -->
+  <div id="offlineBanner" class="status-banner status-banner--offline" style="display: none;">
+    Offline - Showing last data
+  </div>
+
+  <main id="main-content" class="alert-container">
+    <!-- Critical Alert Card -->
+    <div id="alertCard" role="alert" aria-live="assertive" class="alert-card">
+      <div class="alert-header">
+        <span class="alert-icon" aria-hidden="true">⬣</span>
+        <h1 class="alert-title">Critical Risk Alert</h1>
+      </div>
+
+      <div id="patientInfo" class="patient-info">
+        <div class="patient-name">Loading...</div>
+        <div class="patient-meta">
+          <span>Bed: --</span>
+          <span>Age: --</span>
+        </div>
+      </div>
+
+      <div class="risk-panel">
+        <div class="risk-score" id="riskScore">--</div>
+        <div class="risk-label">
+          <span class="risk-icon risk-icon--critical" aria-hidden="true"></span>
+          CRITICAL RISK
+        </div>
+      </div>
+
+      <div class="outcome-list" id="outcomeList">
+        <div class="outcome-item">
+          <span class="outcome-name">Loading outcomes...</span>
+          <span class="outcome-value">--</span>
+        </div>
+      </div>
+
+      <div class="recommendations">
+        <h3>Urgent Actions:</h3>
+        <div id="recommendationList">
+          <div class="recommendation-item">Loading recommendations...</div>
+        </div>
+      </div>
+
+      <div class="alert-time" id="alertTime">
+        Alert generated: --
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button id="acknowledgeBtn" class="button button--primary">
+        Acknowledge Alert
+      </button>
+      <button id="viewDetailBtn" class="button button--secondary">
+        View Full Details
+      </button>
+      <button id="dismissBtn" class="button button--secondary">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- Acknowledgement Status -->
+    <div id="ackStatus" class="ack-status" style="display: none;"></div>
+  </main>
+
+  <script src="../assets/app.js"></script>
+  <script>
+    // Mobile Alert Page - Highest Risk Patient Only
+
+    let acknowledgedAt = null;
+
+    async function loadAlert() {
+      try {
+        // Fetch dashboard data to find highest risk patient
+        const data = await fetchWithFallback('/patients');
+
+        if (data.usingSampleData) {
+          document.getElementById('sampleDataBanner').style.display = 'block';
+        }
+
+        // Find highest risk patient
+        const patients = data.patients || [];
+        if (patients.length === 0) {
+          showNoAlerts();
+          return;
+        }
+
+        // Sort by overall score descending
+        patients.sort((a, b) => b.overall_score - a.overall_score);
+        const highestRisk = patients[0];
+
+        // Only show if actually critical (score >= 80)
+        if (highestRisk.overall_score < 80) {
+          showNoAlerts();
+          return;
+        }
+
+        displayAlert(highestRisk);
+
+      } catch (error) {
+        console.error('Error loading alert:', error);
+        document.getElementById('offlineBanner').style.display = 'block';
+        document.getElementById('offlineBanner').textContent =
+          `Offline - Last check: ${new Date().toLocaleTimeString()}`;
+      }
+    }
+
+    function displayAlert(patient) {
+      // Patient info
+      document.getElementById('patientInfo').innerHTML = `
+        <div class="patient-name">${patient.patient_id}</div>
+        <div class="patient-meta">
+          <span>Bed: ${patient.bed_number || 'N/A'}</span>
+          <span>Age: ${patient.age || 'N/A'}</span>
+        </div>
+      `;
+
+      // Risk score
+      document.getElementById('riskScore').textContent = Math.round(patient.overall_score);
+
+      // Outcomes - show top 3 highest
+      const outcomes = [
+        { name: 'Sepsis', value: patient.sepsis_prob },
+        { name: 'Respiratory Failure', value: patient.resp_failure_prob },
+        { name: 'Acute Kidney Injury', value: patient.aki_prob },
+        { name: 'Cardiac Event', value: patient.cardiac_prob },
+        { name: 'Mortality', value: patient.mortality_prob }
+      ];
+
+      outcomes.sort((a, b) => b.value - a.value);
+      const top3 = outcomes.slice(0, 3);
+
+      document.getElementById('outcomeList').innerHTML = top3.map(outcome => `
+        <div class="outcome-item">
+          <span class="outcome-name">${outcome.name}</span>
+          <span class="outcome-value">${Math.round(outcome.value * 100)}%</span>
+        </div>
+      `).join('');
+
+      // Recommendations - show STAT only
+      const recommendations = [
+        'Obtain blood cultures and start broad-spectrum antibiotics',
+        'Place arterial line for continuous blood pressure monitoring',
+        'Initiate fluid resuscitation protocol',
+        'Order stat lactate and complete metabolic panel'
+      ];
+
+      document.getElementById('recommendationList').innerHTML = recommendations
+        .slice(0, 3)
+        .map(rec => `<div class="recommendation-item">${rec}</div>`)
+        .join('');
+
+      // Alert time
+      const alertTime = new Date();
+      document.getElementById('alertTime').textContent =
+        `Alert generated: ${alertTime.toLocaleTimeString()}`;
+    }
+
+    function showNoAlerts() {
+      document.getElementById('alertCard').innerHTML = `
+        <div class="alert-header">
+          <span style="font-size: 24px;">✓</span>
+          <h1 style="color: var(--risk-low); font-size: var(--font-size-lg);">No Critical Alerts</h1>
+        </div>
+        <p style="text-align: center; padding: var(--space-4); color: var(--color-text-secondary);">
+          All patients are within acceptable risk thresholds.
+        </p>
+      `;
+      document.querySelector('.action-buttons').style.display = 'none';
+    }
+
+    // Acknowledge button
+    document.getElementById('acknowledgeBtn').addEventListener('click', () => {
+      acknowledgedAt = new Date();
+      const ackStatus = document.getElementById('ackStatus');
+      ackStatus.style.display = 'block';
+      ackStatus.className = 'ack-status acknowledged';
+      ackStatus.textContent = `Alert acknowledged at ${acknowledgedAt.toLocaleTimeString()}`;
+
+      document.getElementById('acknowledgeBtn').disabled = true;
+      document.getElementById('acknowledgeBtn').textContent = 'Acknowledged ✓';
+
+      // Store acknowledgement
+      try {
+        localStorage.setItem('lastAcknowledgement', JSON.stringify({
+          timestamp: acknowledgedAt.toISOString(),
+          acknowledgedBy: 'Current User'
+        }));
+      } catch (e) {
+        console.error('Could not save acknowledgement:', e);
+      }
+    });
+
+    // View detail button
+    document.getElementById('viewDetailBtn').addEventListener('click', () => {
+      // Navigate to patient detail page
+      // In production, would pass actual patient ID
+      window.location.href = 'patient_detail.html?id=P001';
+    });
+
+    // Dismiss button
+    document.getElementById('dismissBtn').addEventListener('click', () => {
+      if (confirm('Dismiss this alert? It will return to the dashboard.')) {
+        window.location.href = 'dashboard.html';
+      }
+    });
+
+    // Load alert on page load
+    loadAlert();
+
+    // Check for acknowledgement in localStorage
+    try {
+      const lastAck = localStorage.getItem('lastAcknowledgement');
+      if (lastAck) {
+        const ack = JSON.parse(lastAck);
+        const ackTime = new Date(ack.timestamp);
+        // Show if within last 5 minutes
+        if (Date.now() - ackTime.getTime() < 5 * 60 * 1000) {
+          const ackStatus = document.getElementById('ackStatus');
+          ackStatus.style.display = 'block';
+          ackStatus.className = 'ack-status acknowledged';
+          ackStatus.textContent = `Last acknowledged: ${ackTime.toLocaleTimeString()}`;
+        }
+      }
+    } catch (e) {
+      console.error('Could not load acknowledgement:', e);
+    }
+  </script>
+</body>
+</html>

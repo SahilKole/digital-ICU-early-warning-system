@@ -1,0 +1,118 @@
+﻿python : 2026-10-16 13:15:30,725 - INFO - 
+================================================================================
+At line:1 char:352
++ ... p\EDI PROJECT"; python scripts/phase3/evaluate_models.py 2>&1 | Tee-O ...
++                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-10-16 13:1...===============:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+2026-10-16 13:15:30,725 - INFO - PHASE 3 MODEL EVALUATION - SYNTHETIC TEST SET
+2026-10-16 13:15:30,725 - INFO - ================================================================================
+2026-10-16 13:15:30,725 - INFO - Loading test data...
+2026-10-16 13:15:30,786 - INFO - Test set: X_test (6632, 24, 77), y_test (6632, 5)
+2026-10-16 13:15:30,786 - INFO - Test set prevalences:
+2026-10-16 13:15:30,786 - INFO -   sepsis: 0.0309 (205/6632)
+2026-10-16 13:15:30,786 - INFO -   respiratory_failure: 0.0101 (67/6632)
+2026-10-16 13:15:30,786 - INFO -   aki: 0.0217 (144/6632)
+2026-10-16 13:15:30,786 - INFO -   cardiac: 0.0101 (67/6632)
+2026-10-16 13:15:30,786 - INFO -   mortality: 0.0101 (67/6632)
+2026-10-16 13:15:30,786 - INFO - 
+Loading models...
+2026-10-16 13:15:30,788 - INFO - Loading XGBoost models...
+2026-10-16 13:15:31,272 - INFO - Loading LSTM model...
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1792136731.417085   28384 port.cc:153] oneDNN custom operations are on. You may see slightly different 
+numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the 
+environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1792136737.201843   28384 port.cc:153] oneDNN custom operations are on. You may see slightly different 
+numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the 
+environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1792136738.169292   28384 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available 
+CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with 
+the appropriate compiler flags.
+2026-10-16 13:15:38,529 - WARNING - TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. 
+Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+E0000 00:00:1792136739.937665   28384 util.cc:131] oneDNN supports DT_BOOL only on platforms with AVX-512. Falling 
+back to the default Eigen-based implementation if present.
+2026-10-16 13:15:49,206 - INFO - Loading Attention-LSTM model...
+2026-10-16 13:15:52,031 - WARNING - From 
+C:\Users\91960\AppData\Local\Programs\Python\Python311\Lib\site-packages\keras\src\backend\tensorflow\core.py:233: The 
+name tf.placeholder is deprecated. Please use tf.compat.v1.placeholder instead.
+
+C:\Users\91960\AppData\Local\Programs\Python\Python311\Lib\site-packages\keras\src\layers\layer.py:1039: UserWarning: 
+Layer 'attention_layer' (of type AttentionLayer) was passed an input with a mask attached to it. However, this layer 
+does not support masking and will therefore destroy the mask information. Downstream layers will not see the mask.
+  warnings.warn(
+2026-10-16 13:15:57,499 - INFO - Loading Ensemble meta-learners...
+2026-10-16 13:15:57,553 - INFO - 
+================================================================================
+2026-10-16 13:15:57,553 - INFO - EVALUATING MODELS ON TEST SET
+2026-10-16 13:15:57,553 - INFO - ================================================================================
+2026-10-16 13:15:57,553 - INFO - 
+XGBoost:
+2026-10-16 13:16:09,619 - INFO - XGBoost - sepsis: AUROC=0.7846 [0.7578, 0.8073], AUPRC=0.0894, Prevalence=0.0309
+2026-10-16 13:16:21,538 - INFO - XGBoost - respiratory_failure: AUROC=0.6622 [0.5973, 0.7239], AUPRC=0.0195, 
+Prevalence=0.0101
+2026-10-16 13:16:33,321 - INFO - XGBoost - aki: AUROC=0.8463 [0.8223, 0.8669], AUPRC=0.0770, Prevalence=0.0217
+2026-10-16 13:16:44,979 - INFO - XGBoost - cardiac: AUROC=0.6245 [0.5604, 0.6868], AUPRC=0.0293, Prevalence=0.0101
+2026-10-16 13:16:56,713 - INFO - XGBoost - mortality: AUROC=0.6622 [0.5973, 0.7239], AUPRC=0.0195, Prevalence=0.0101
+2026-10-16 13:16:56,713 - INFO - 
+LSTM:
+2026-10-16 13:17:08,742 - INFO - LSTM - sepsis: AUROC=0.7516 [0.7196, 0.7803], AUPRC=0.0786, Prevalence=0.0309
+2026-10-16 13:17:20,353 - INFO - LSTM - respiratory_failure: AUROC=0.6262 [0.5603, 0.6928], AUPRC=0.0147, 
+Prevalence=0.0101
+2026-10-16 13:17:34,029 - INFO - LSTM - aki: AUROC=0.7715 [0.7295, 0.8092], AUPRC=0.0823, Prevalence=0.0217
+2026-10-16 13:17:45,519 - INFO - LSTM - cardiac: AUROC=0.5952 [0.5318, 0.6510], AUPRC=0.0126, Prevalence=0.0101
+2026-10-16 13:17:56,912 - INFO - LSTM - mortality: AUROC=0.6285 [0.5621, 0.6937], AUPRC=0.0145, Prevalence=0.0101
+2026-10-16 13:17:56,912 - INFO - 
+Attention-LSTM:
+2026-10-16 13:18:08,469 - INFO - Attention-LSTM - sepsis: AUROC=0.7245 [0.6951, 0.7538], AUPRC=0.0578, 
+Prevalence=0.0309
+2026-10-16 13:18:20,116 - INFO - Attention-LSTM - respiratory_failure: AUROC=0.5946 [0.5414, 0.6480], AUPRC=0.0125, 
+Prevalence=0.0101
+2026-10-16 13:18:31,884 - INFO - Attention-LSTM - aki: AUROC=0.8231 [0.7917, 0.8546], AUPRC=0.0830, Prevalence=0.0217
+2026-10-16 13:18:43,289 - INFO - Attention-LSTM - cardiac: AUROC=0.6732 [0.6155, 0.7311], AUPRC=0.0353, 
+Prevalence=0.0101
+2026-10-16 13:18:54,877 - INFO - Attention-LSTM - mortality: AUROC=0.6099 [0.5567, 0.6634], AUPRC=0.0129, 
+Prevalence=0.0101
+2026-10-16 13:18:54,877 - INFO - 
+Ensemble:
+2026-10-16 13:19:06,387 - INFO - Ensemble - sepsis: AUROC=0.7529 [0.7235, 0.7805], AUPRC=0.0805, Prevalence=0.0309
+2026-10-16 13:19:18,267 - INFO - Ensemble - respiratory_failure: AUROC=0.3790 [0.3172, 0.4425], AUPRC=0.0081, 
+Prevalence=0.0101
+2026-10-16 13:19:29,516 - INFO - Ensemble - aki: AUROC=0.8264 [0.7932, 0.8595], AUPRC=0.0840, Prevalence=0.0217
+2026-10-16 13:19:40,966 - INFO - Ensemble - cardiac: AUROC=0.3446 [0.2827, 0.4110], AUPRC=0.0071, Prevalence=0.0101
+2026-10-16 13:19:52,630 - INFO - Ensemble - mortality: AUROC=0.3758 [0.3145, 0.4386], AUPRC=0.0080, Prevalence=0.0101
+2026-10-16 13:19:52,636 - INFO - 
+Saved evaluation results: C:\Users\91960\OneDrive\Desktop\EDI PROJECT\reports\phase3\evaluation_results.csv
+2026-10-16 13:19:52,636 - INFO - 
+================================================================================
+2026-10-16 13:19:52,636 - INFO - GENERATING PLOTS
+2026-10-16 13:19:52,636 - INFO - ================================================================================
+2026-10-16 13:19:53,671 - INFO - Saved ROC curve: C:\Users\91960\OneDrive\Desktop\EDI 
+PROJECT\reports\phase3\figures\roc_curve_sepsis.png
+2026-10-16 13:19:54,469 - INFO - Saved ROC curve: C:\Users\91960\OneDrive\Desktop\EDI 
+PROJECT\reports\phase3\figures\roc_curve_respiratory_failure.png
+2026-10-16 13:19:55,384 - INFO - Saved ROC curve: C:\Users\91960\OneDrive\Desktop\EDI 
+PROJECT\reports\phase3\figures\roc_curve_aki.png
+2026-10-16 13:19:56,061 - INFO - Saved ROC curve: C:\Users\91960\OneDrive\Desktop\EDI 
+PROJECT\reports\phase3\figures\roc_curve_cardiac.png
+2026-10-16 13:19:56,712 - INFO - Saved ROC curve: C:\Users\91960\OneDrive\Desktop\EDI 
+PROJECT\reports\phase3\figures\roc_curve_mortality.png
+2026-10-16 13:20:08,746 - INFO - 
+================================================================================
+2026-10-16 13:20:08,746 - INFO - EVALUATION COMPLETE
+2026-10-16 13:20:08,746 - INFO - ================================================================================
+2026-10-16 13:20:08,746 - INFO - Results saved to: C:\Users\91960\OneDrive\Desktop\EDI 
+PROJECT\reports\phase3\evaluation_results.csv
+2026-10-16 13:20:08,746 - INFO - Figures saved to: C:\Users\91960\OneDrive\Desktop\EDI PROJECT\reports\phase3\figures
+2026-10-16 13:20:08,746 - INFO - 
+================================================================================
+2026-10-16 13:20:08,746 - INFO - SUMMARY - AVERAGE AUROC BY MODEL
+2026-10-16 13:20:08,746 - INFO - ================================================================================
+2026-10-16 13:20:08,751 - INFO - XGBoost             : 0.7159
+2026-10-16 13:20:08,751 - INFO - Attention-LSTM      : 0.6851
+2026-10-16 13:20:08,751 - INFO - LSTM                : 0.6746
+2026-10-16 13:20:08,751 - INFO - Ensemble            : 0.5357

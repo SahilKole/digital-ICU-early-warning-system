@@ -1,0 +1,112 @@
+﻿# Phase 4 API - GET Endpoints Smoke Test
+Date: 2026-10-17 18:54:40
+
+## Test 1: GET /patients
+Request: GET http://localhost:8000/patients
+Status: 200
+Response:
+{
+    "patients":  [
+                     {
+                         "patient_id":  "P001",
+                         "bed_number":  "ICU-1",
+                         "age":  65,
+                         "sex":  "M",
+                         "admission_hours":  24,
+                         "overall_score":  75,
+                         "risk_level":  "HIGH",
+                         "sepsis_prob":  0.75,
+                         "resp_failure_prob":  0.35,
+                         "aki_prob":  0.45,
+                         "cardiac_prob":  0.2,
+                         "mortality_prob":  0.55,
+                         "trend":  "rising",
+                         "last_updated":  "2026-10-17T13:24:05.089179",
+                         "sample_data":  true
+                     },
+                     {
+                         "patient_id":  "P002",
+                         "bed_number":  "ICU-2",
+                         "age":  52,
+                         "sex":  "F",
+                         "admission_hours":  12,
+                         "overall_score":  45,
+                         "risk_level":  "MODERATE",
+                         "sepsis_prob":  0.25,
+                         "resp_failure_prob":  0.45,
+                         "aki_prob":  0.3,
+                         "cardiac_prob":  0.15,
+                         "mortality_prob":  0.2,
+                         "trend":  "stable",
+                         "last_updated":  "2026-10-17T13:24:05.089179",
+                         "sample_data":  true
+                     },
+                     {
+                         "patient_id":  "P003",
+                         "bed_number":  "ICU-3",
+                         "age":  78,
+                         "sex":  "M",
+                         "admission_hours":  48,
+                         "overall_score":  25,
+                         "risk_level":  "LOW",
+                         "sepsis_prob":  0.15,
+                         "resp_failure_prob":  0.1,
+                         "aki_prob":  0.25,
+                         "cardiac_prob":  0.12,
+                         "mortality_prob":  0.18,
+                         "trend":  "falling",
+                         "last_updated":  "2026-10-17T13:24:05.089179",
+                         "sample_data":  true
+                     },
+                     {
+                         "patient_id":  "P004",
+                         "bed_number":  "ICU-4",
+                         "age":  45,
+                         "sex":  "F",
+                         "admission_hours":  6,
+                         "overall_score":  88,
+                         "risk_level":  "CRITICAL",
+                         "sepsis_prob":  0.82,
+                         "resp_failure_prob":  0.64,
+                         "aki_prob":  0.58,
+                         "cardiac_prob":  0.45,
+                         "mortality_prob":  0.68,
+                         "trend":  "rising",
+                         "last_updated":  "2026-10-17T13:24:05.089179",
+                         "sample_data":  true
+                     }
+                 ],
+    "count":  4,
+    "timestamp":  "2026-10-17T13:24:40.526765",
+    "sample_data":  true
+}
+
+## Test 2: GET /patients/P001
+Request: GET http://localhost:8000/patients/P001
+Status: 200
+Response (truncated):
+{
+    "patient_id":  "P001",
+    "bed_number":  "ICU-1",
+    "age":  65,
+    "overall_score":  75,
+    "risk_level":  "HIGH",
+    "confidence":  0.95,
+    "model_version":  "1.0-phase3",
+    "sample_data":  true
+}
+
+## Test 3: GET /patients/UNKNOWN999 (expect 404)
+Request: GET http://localhost:8000/patients/UNKNOWN999
+Status: 404
+Response:
+{
+    "detail":  "Patient UNKNOWN999 not found"
+}
+
+## Summary
+- GET /patients: ✓ Returns list with sample_data flag
+- GET /patients/P001: ✓ Returns detailed patient data
+- GET /patients/UNKNOWN999: ✓ Returns 404 as expected
+
+All endpoints working correctly with sample data.

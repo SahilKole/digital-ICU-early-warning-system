@@ -1,0 +1,181 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.7.0 -- C:\Users\91960\OneDrive\Desktop\EDI PROJECT\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\91960\OneDrive\Desktop\EDI PROJECT\tests
+plugins: anyio-4.15.1
+collecting ... collected 55 items
+
+phase4/test_phase4.py::test_model_loader_loads_all_models PASSED         [  1%]
+phase4/test_phase4.py::test_model_loader_missing_file_error PASSED       [  3%]
+phase4/test_phase4.py::test_data_processor_valid_input PASSED            [  5%]
+phase4/test_phase4.py::test_data_processor_zero_padding PASSED           [  7%]
+phase4/test_phase4.py::test_data_processor_rejects_out_of_range PASSED   [  9%]
+phase4/test_phase4.py::test_data_processor_rejects_missing_features PASSED [ 10%]
+phase4/test_phase4.py::test_data_processor_rejects_too_many_rows PASSED  [ 12%]
+phase4/test_phase4.py::test_inference_engine_predictions PASSED          [ 14%]
+phase4/test_phase4.py::test_risk_scorer_thresholds PASSED                [ 16%]
+phase4/test_phase4.py::test_risk_scorer_probability_to_score PASSED      [ 18%]
+phase4/test_phase4.py::test_trend_analyzer_increasing_trend PASSED       [ 20%]
+phase4/test_phase4.py::test_trend_analyzer_extrapolation_label PASSED    [ 21%]
+phase4/test_phase4.py::test_shap_explainer_sum_verification PASSED       [ 23%]
+phase4/test_phase4.py::test_shap_explainer_returns_top_features PASSED   [ 25%]
+phase4/test_phase4.py::test_recommendation_engine_includes_disclaimer PASSED [ 27%]
+phase4/test_phase4.py::test_recommendation_engine_includes_guideline_citations PASSED [ 29%]
+phase4/test_phase4.py::test_recommendation_engine_no_drug_doses PASSED   [ 30%]
+phase4/test_phase4.py::test_report_generator_json_format PASSED          [ 32%]
+phase4/test_phase4.py::test_report_generator_html_format PASSED          [ 34%]
+phase4/test_phase4.py::test_get_patients_endpoint FAILED                 [ 36%]
+phase4/test_phase4.py::test_get_patient_by_id_found FAILED               [ 38%]
+phase4/test_phase4.py::test_get_patient_by_id_not_found FAILED           [ 40%]
+test_cohort_extraction.py::test_age_filter PASSED                        [ 41%]
+test_cohort_extraction.py::test_los_filter PASSED                        [ 43%]
+test_cohort_extraction.py::test_exclusion_los_too_long PASSED            [ 45%]
+test_cohort_extraction.py::test_first_stay_only PASSED                   [ 47%]
+test_cohort_extraction.py::test_missing_vitals_exclusion PASSED          [ 49%]
+test_cohort_extraction.py::test_combined_filters PASSED                  [ 50%]
+test_db_connection.py::test_config_loading PASSED                        [ 52%]
+test_db_connection.py::test_connection_creation PASSED                   [ 54%]
+test_db_connection.py::test_connection_retry PASSED                      [ 56%]
+test_db_connection.py::test_sql_file_execution FAILED                    [ 58%]
+test_db_connection.py::test_context_manager FAILED                       [ 60%]
+test_outcome_calculators.py::test_sepsis_positive PASSED                 [ 61%]
+test_outcome_calculators.py::test_sepsis_negative PASSED                 [ 63%]
+test_outcome_calculators.py::test_respiratory_failure_intubation PASSED  [ 65%]
+test_outcome_calculators.py::test_aki_creatinine_rise PASSED             [ 67%]
+test_outcome_calculators.py::test_cardiac_troponin PASSED                [ 69%]
+test_outcome_calculators.py::test_mortality_death PASSED                 [ 70%]
+test_outcome_calculators.py::test_mortality_survived PASSED              [ 72%]
+test_preprocessing.py::test_pivot_long_to_wide PASSED                    [ 74%]
+test_preprocessing.py::test_pivot_aggregation PASSED                     [ 76%]
+test_preprocessing.py::test_clip_outliers_clips_high PASSED              [ 78%]
+test_preprocessing.py::test_clip_outliers_clips_low PASSED               [ 80%]
+test_preprocessing.py::test_clip_outliers_normal_unchanged PASSED        [ 81%]
+test_preprocessing.py::test_impute_forward_fill PASSED                   [ 83%]
+test_preprocessing.py::test_impute_backward_fill PASSED                  [ 85%]
+test_preprocessing.py::test_impute_median_fallback PASSED                [ 87%]
+test_preprocessing.py::test_rolling_features_mean PASSED                 [ 89%]
+test_preprocessing.py::test_delta_features PASSED                        [ 90%]
+test_preprocessing.py::test_create_sequences_shape PASSED                [ 92%]
+test_preprocessing.py::test_create_sequences_short_stay PASSED           [ 94%]
+test_preprocessing.py::test_patient_split_no_leakage FAILED              [ 96%]
+test_preprocessing.py::test_patient_split_ratios PASSED                  [ 98%]
+test_preprocessing.py::test_encode_demographics PASSED                   [100%]
+
+================================== FAILURES ===================================
+_________________________ test_get_patients_endpoint __________________________
+phase4\test_phase4.py:317: in test_get_patients_endpoint
+    from fastapi.testclient import TestClient
+..\venv\Lib\site-packages\fastapi\testclient.py:1: in <module>
+    from starlette.testclient import TestClient as TestClient  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\venv\Lib\site-packages\starlette\testclient.py:35: in <module>
+    raise RuntimeError(
+E   RuntimeError: The starlette.testclient module requires the httpx2 package to be installed.
+E   You can install this with:
+E       $ pip install httpx2
+________________________ test_get_patient_by_id_found _________________________
+phase4\test_phase4.py:346: in test_get_patient_by_id_found
+    from fastapi.testclient import TestClient
+..\venv\Lib\site-packages\fastapi\testclient.py:1: in <module>
+    from starlette.testclient import TestClient as TestClient  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\venv\Lib\site-packages\starlette\testclient.py:35: in <module>
+    raise RuntimeError(
+E   RuntimeError: The starlette.testclient module requires the httpx2 package to be installed.
+E   You can install this with:
+E       $ pip install httpx2
+______________________ test_get_patient_by_id_not_found _______________________
+phase4\test_phase4.py:372: in test_get_patient_by_id_not_found
+    from fastapi.testclient import TestClient
+..\venv\Lib\site-packages\fastapi\testclient.py:1: in <module>
+    from starlette.testclient import TestClient as TestClient  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\venv\Lib\site-packages\starlette\testclient.py:35: in <module>
+    raise RuntimeError(
+E   RuntimeError: The starlette.testclient module requires the httpx2 package to be installed.
+E   You can install this with:
+E       $ pip install httpx2
+___________________________ test_sql_file_execution ___________________________
+test_db_connection.py:51: in test_sql_file_execution
+    db = DatabaseConnection()
+         ^^^^^^^^^^^^^^^^^^^^
+..\scripts\utils\db_connection.py:19: in __init__
+    self._config = self._load_config()
+                   ^^^^^^^^^^^^^^^^^^^
+..\scripts\utils\db_connection.py:28: in _load_config
+    config.read(self.config_path)
+..\..\..\..\AppData\Local\Programs\Python\Python311\Lib\configparser.py:713: in read
+    self._read(fp, filename)
+..\..\..\..\AppData\Local\Programs\Python\Python311\Lib\configparser.py:1102: in _read
+    raise MissingSectionHeaderError(fpname, lineno, line)
+E   configparser.MissingSectionHeaderError: File contains no section headers.
+E   file: 'database.ini', line: 1
+E   'SELECT 1;'
+____________________________ test_context_manager _____________________________
+test_db_connection.py:67: in test_context_manager
+    mock_conn.close.assert_called_once()
+..\..\..\..\AppData\Local\Programs\Python\Python311\Lib\unittest\mock.py:918: in assert_called_once
+    raise AssertionError(msg)
+E   AssertionError: Expected 'close' to have been called once. Called 0 times.
+________________________ test_patient_split_no_leakage ________________________
+test_preprocessing.py:113: in test_patient_split_no_leakage
+    train, val, test = patient_stratified_split(stay_ids, labels)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\scripts\utils\preprocessing.py:272: in patient_stratified_split
+    stay_val, stay_test = train_test_split(stay_temp,
+..\venv\Lib\site-packages\sklearn\utils\_param_validation.py:218: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+..\venv\Lib\site-packages\sklearn\model_selection\_split.py:2968: in train_test_split
+    train, test = next(cv.split(X=arrays[0], y=stratify))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\venv\Lib\site-packages\sklearn\model_selection\_split.py:1935: in split
+    for train, test in self._iter_indices(X, y, groups):
+..\venv\Lib\site-packages\sklearn\model_selection\_split.py:2353: in _iter_indices
+    raise ValueError(
+E   ValueError: The least populated classes in y have only 1 member, which is too few. The minimum number of groups for any class cannot be less than 2. Classes with too few members are: [1]
+============================== warnings summary ===============================
+..\venv\Lib\site-packages\shap\plots\colors\_colors.py:47
+  C:\Users\91960\OneDrive\Desktop\EDI PROJECT\venv\Lib\site-packages\shap\plots\colors\_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.
+    red_blue.set_bad(gray_rgb.tolist(), 1.0)
+
+..\venv\Lib\site-packages\shap\plots\colors\_colors.py:48
+  C:\Users\91960\OneDrive\Desktop\EDI PROJECT\venv\Lib\site-packages\shap\plots\colors\_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.
+    red_blue.set_over(gray_rgb.tolist(), 1.0)
+
+..\venv\Lib\site-packages\shap\plots\colors\_colors.py:49
+  C:\Users\91960\OneDrive\Desktop\EDI PROJECT\venv\Lib\site-packages\shap\plots\colors\_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.
+    red_blue.set_under(gray_rgb.tolist(), 1.0)  # "under" is incorrectly used instead of "bad" in the scatter plot
+
+phase4/test_phase4.py::test_model_loader_loads_all_models
+phase4/test_phase4.py::test_inference_engine_predictions
+  C:\Users\91960\OneDrive\Desktop\EDI PROJECT\venv\Lib\site-packages\keras\src\layers\layer.py:1039: UserWarning: Layer 'attention_layer' (of type AttentionLayer) was passed an input with a mask attached to it. However, this layer does not support masking and will therefore destroy the mask information. Downstream layers will not see the mask.
+    warnings.warn(
+
+phase4/test_phase4.py::test_get_patients_endpoint
+  C:\Users\91960\OneDrive\Desktop\EDI PROJECT\scripts\phase4\api_app.py:39: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('startup')
+
+phase4/test_phase4.py::test_get_patients_endpoint
+  C:\Users\91960\OneDrive\Desktop\EDI PROJECT\venv\Lib\site-packages\fastapi\applications.py:4745: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED phase4/test_phase4.py::test_get_patients_endpoint - RuntimeError: The ...
+FAILED phase4/test_phase4.py::test_get_patient_by_id_found - RuntimeError: Th...
+FAILED phase4/test_phase4.py::test_get_patient_by_id_not_found - RuntimeError...
+FAILED test_db_connection.py::test_sql_file_execution - configparser.MissingS...
+FAILED test_db_connection.py::test_context_manager - AssertionError: Expected...
+FAILED test_preprocessing.py::test_patient_split_no_leakage - ValueError: The...
+================== 6 failed, 49 passed, 7 warnings in 30.36s ==================

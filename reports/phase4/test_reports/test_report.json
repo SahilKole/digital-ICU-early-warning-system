@@ -1,0 +1,70 @@
+{
+  "patient_id": "TEST001",
+  "timestamp": "2026-10-17T03:55:01.090378Z",
+  "predictions": {
+    "sepsis": 0.75,
+    "respiratory_failure": 0.35,
+    "aki": 0.45,
+    "cardiac": 0.2,
+    "mortality": 0.55
+  },
+  "risks": {
+    "sepsis": {
+      "score": 75,
+      "level": "HIGH",
+      "probability": 0.75
+    },
+    "respiratory_failure": {
+      "score": 35,
+      "level": "LOW",
+      "probability": 0.35
+    },
+    "aki": {
+      "score": 45,
+      "level": "MODERATE",
+      "probability": 0.45
+    },
+    "cardiac": {
+      "score": 20,
+      "level": "LOW",
+      "probability": 0.2
+    },
+    "mortality": {
+      "score": 55,
+      "level": "MODERATE",
+      "probability": 0.55
+    }
+  },
+  "overall_risk": [
+    75,
+    "HIGH"
+  ],
+  "risk_factors": {
+    "sepsis": [
+      {
+        "feature": "lactate",
+        "feature_value": 3.5,
+        "direction": "increases"
+      },
+      {
+        "feature": "temperature",
+        "feature_value": 39.2,
+        "direction": "increases"
+      }
+    ]
+  },
+  "recommendations": [
+    {
+      "outcome": "sepsis",
+      "urgency": "ASAP",
+      "action": "Assess for SIRS criteria and obtain lactate level.",
+      "guideline": "Surviving Sepsis Campaign 2021",
+      "rationale": "High sepsis risk",
+      "disclaimer": "Decision support only. Requires clinician review."
+    }
+  ],
+  "processing_time_ms": 125.5,
+  "metadata": {},
+  "version": "1.0",
+  "model": "Phase 3 Ensemble (Simple Average)"
+}

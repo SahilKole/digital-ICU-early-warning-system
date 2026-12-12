@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EHR Integration - ICU Risk Prediction</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: var(--color-background);
+    }
+
+    /* Compact embedded panel design */
+    .ehr-container {
+      max-width: 600px;
+      margin: var(--space-3) auto;
+      padding: var(--space-2);
+    }
+
+    .ehr-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-header {
+      padding: var(--space-2);
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-background);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .panel-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: 4px;
+    }
+
+    .panel-subtitle {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+
+    .panel-body {
+      padding: var(--space-2);
+    }
+
+    /* Patient Summary */
+    .patient-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-2);
+      background: var(--risk-critical-bg);
+      border: 1px solid var(--risk-critical-border);
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--space-2);
+    }
+
+    .patient-info h2 {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: 4px;
+    }
+
+    .patient-info p {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+      margin: 0;
+    }
+
+    .risk-indicator {
+      text-align: right;
+    }
+
+    .risk-score-large {
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--risk-critical);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Suggested Orders Section */
+    .orders-section {
+      margin-bottom: var(--space-2);
+    }
+
+    .section-title {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--space-1);
+      color: var(--color-text);
+    }
+
+    .order-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-1);
+      padding: var(--space-1) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .order-item:last-child {
+      border-bottom: none;
+    }
+
+    .order-checkbox {
+      margin-top: 2px;
+      min-width: 18px;
+      min-height: 18px;
+      cursor: pointer;
+    }
+
+    .order-checkbox:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .order-content {
+      flex: 1;
+    }
+
+    .order-name {
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+      margin-bottom: 2px;
+    }
+
+    .order-detail {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-secondary);
+      margin: 0;
+    }
+
+    .order-urgency {
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-medium);
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+
+    .urgency-stat {
+      background: var(--risk-critical-bg);
+      color: var(--risk-critical);
+      border: 1px solid var(--risk-critical-border);
+    }
+
+    .urgency-asap {
+      background: var(--risk-high-bg);
+      color: var(--risk-high);
+      border: 1px solid var(--risk-high-border);
+    }
+
+    .urgency-routine {
+      background: var(--risk-moderate-bg);
+      color: var(--risk-moderate);
+      border: 1px solid var(--risk-moderate-border);
+    }
+
+    /* Action Buttons */
+    .action-area {
+      padding: var(--space-2);
+      background: var(--color-background);
+      border-top: 1px solid var(--color-border);
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    .button-primary {
+      width: 100%;
+      padding: var(--space-1) var(--space-2);
+      min-height: 44px;
+      background: var(--color-primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+    }
+
+    .button-primary:hover:not(:disabled) {
+      background: var(--color-primary-hover);
+    }
+
+    .button-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .button-primary:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .selected-count {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+      margin-top: var(--space-1);
+      text-align: center;
+    }
+
+    /* Prototype Notice */
+    .prototype-notice {
+      margin-top: var(--space-2);
+      padding: var(--space-2);
+      background: var(--color-info);
+      color: white;
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-sm);
+      text-align: center;
+    }
+
+    /* Disclaimer */
+    .disclaimer {
+      padding: var(--space-2);
+      margin-top: var(--space-2);
+      background: var(--risk-moderate-bg);
+      border: 1px solid var(--risk-moderate-border);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-xs);
+      color: var(--color-text-secondary);
+      text-align: center;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .ehr-container {
+        margin: var(--space-1);
+        padding: var(--space-1);
+      }
+
+      .patient-summary {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-1);
+      }
+
+      .risk-indicator {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <main id="main-content" class="ehr-container">
+    <div class="ehr-panel">
+      <!-- Panel Header -->
+      <div class="panel-header">
+        <h1 class="panel-title">Risk-Based Order Recommendations</h1>
+        <p class="panel-subtitle">AI-generated suggestions for clinical review</p>
+      </div>
+
+      <!-- Panel Body -->
+      <div class="panel-body">
+        <!-- Patient Summary -->
+        <div class="patient-summary">
+          <div class="patient-info">
+            <h2 id="patientName">Patient P001</h2>
+            <p id="patientMeta">Bed: ICU-12 | Age: 67 | Admit: 2 days ago</p>
+          </div>
+          <div class="risk-indicator">
+            <div class="risk-score-large" id="riskScore">87</div>
+            <div class="risk-badge risk-badge--critical">
+              <span class="risk-icon risk-icon--critical" aria-hidden="true"></span>
+              CRITICAL
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggested Orders -->
+        <div class="orders-section">
+          <h3 class="section-title">Suggested Orders</h3>
+          <p style="font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-bottom: var(--space-1);">
+            Review and select orders to send to EHR. Nothing is ordered automatically.
+          </p>
+
+          <ul class="order-list" role="group" aria-label="Suggested orders">
+            <!-- STAT Orders -->
+            <li class="order-item">
+              <input
+                type="checkbox"
+                id="order1"
+                class="order-checkbox"
+                aria-describedby="order1-detail"
+              >
+              <label for="order1" class="order-content">
+                <div class="order-name">Blood Cultures x2 (aerobic + anaerobic)</div>
+                <p id="order1-detail" class="order-detail">
+                  Obtain before antibiotics. Separate sites. Reason: Sepsis risk 82%
+                </p>
+              </label>
+              <span class="order-urgency urgency-stat">STAT</span>
+            </li>
+
+            <li class="order-item">
+              <input
+                type="checkbox"
+                id="order2"
+                class="order-checkbox"
+                aria-describedby="order2-detail"
+              >
+              <label for="order2" class="order-content">
+                <div class="order-name">Lactate level</div>
+                <p id="order2-detail" class="order-detail">
+                  Stat. Reason: Sepsis risk 82%, trending up
+                </p>
+              </label>
+              <span class="order-urgency urgency-stat">STAT</span>
+            </li>
+
+            <li class="order-item">
+              <input
+                type="checkbox"
+                id="order3"
+                class="order-checkbox"
+                aria-describedby="order3-detail"
+              >
+              <label for="order3" class="order-content">
+                <div class="order-name">Arterial line placement</div>
+                <p id="order3-detail" class="order-detail">
+                  For continuous BP monitoring. Reason: Hemodynamic instability
+                </p>
+              </label>
+              <span class="order-urgency urgency-stat">STAT</span>
+            </li>
+
+            <!-- ASAP Orders -->
+            <li class="order-item">
+              <input
+                type="checkbox"
+                id="order4"
+                class="order-checkbox"
+                aria-describedby="order4-detail"
+              >
+              <label for="order4" class="order-content">
+                <div class="order-name">Chest X-ray (portable)</div>
+                <p id="order4-detail" class="order-detail">
+                  Evaluate infiltrates. Reason: Respiratory failure risk 64%
+                </p>
+              </label>
+              <span class="order-urgency urgency-asap">ASAP</span>
+            </li>
+
+            <li class="order-item">
+              <input
+                type="checkbox"
+                id="order5"
+                class="order-checkbox"
+                aria-describedby="order5-detail"
+              >
+              <label for="order5" class="order-content">
+                <div class="order-name">Complete Metabolic Panel</div>
+                <p id="order5-detail" class="order-detail">
+                  Including creatinine, electrolytes. Reason: AKI risk 58%
+                </p>
+              </label>
+              <span class="order-urgency urgency-asap">ASAP</span>
+            </li>
+
+            <!-- ROUTINE Orders -->
+            <li class="order-item">
+              <input
+                type="checkbox"
+                id="order6"
+                class="order-checkbox"
+                aria-describedby="order6-detail"
+              >
+              <label for="order6" class="order-content">
+                <div class="order-name">Urine output monitoring q1h</div>
+                <p id="order6-detail" class="order-detail">
+                  Strict I&O. Reason: AKI risk 58%
+                </p>
+              </label>
+              <span class="order-urgency urgency-routine">ROUTINE</span>
+            </li>
+
+            <li class="order-item">
+              <input
+                type="checkbox"
+                id="order7"
+                class="order-checkbox"
+                aria-describedby="order7-detail"
+              >
+              <label for="order7" class="order-content">
+                <div class="order-name">Nephrology consult</div>
+                <p id="order7-detail" class="order-detail">
+                  For rising creatinine. Reason: AKI risk 58%, trending up
+                </p>
+              </label>
+              <span class="order-urgency urgency-routine">ROUTINE</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Action Area -->
+      <div class="action-area">
+        <button id="placeOrdersBtn" class="button-primary" disabled>
+          <span>Place Selected Orders in EHR</span>
+        </button>
+        <div id="selectedCount" class="selected-count">
+          No orders selected
+        </div>
+
+        <!-- Prototype Notice -->
+        <div class="prototype-notice" role="status" aria-live="polite">
+          <strong>Prototype Mode:</strong> This feature sends orders to the EHR system.
+          EHR integration is not connected in this prototype.
+          In production, selected orders would be transmitted via HL7/FHIR.
+        </div>
+      </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer">
+      <strong>Clinical Decision Support Only.</strong>
+      All recommendations require clinician review and approval.
+      These suggestions are generated by AI based on risk scores and clinical guidelines.
+      Exercise clinical judgment before ordering.
+    </div>
+  </main>
+
+  <script src="../assets/app.js"></script>
+  <script>
+    // Track selected orders
+    const checkboxes = document.querySelectorAll('.order-checkbox');
+    const placeOrdersBtn = document.getElementById('placeOrdersBtn');
+    const selectedCountEl = document.getElementById('selectedCount');
+
+    function updateSelectedCount() {
+      const selectedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+
+      // Update button state
+      placeOrdersBtn.disabled = selectedCount === 0;
+
+      // Update count text
+      if (selectedCount === 0) {
+        selectedCountEl.textContent = 'No orders selected';
+      } else if (selectedCount === 1) {
+        selectedCountEl.textContent = '1 order selected';
+      } else {
+        selectedCountEl.textContent = `${selectedCount} orders selected`;
+      }
+    }
+
+    // Listen to checkbox changes
+    checkboxes.forEach(checkbox => {
+      checkbox.addEventListener('change', updateSelectedCount);
+    });
+
+    // Place orders button
+    placeOrdersBtn.addEventListener('click', () => {
+      const selectedOrders = Array.from(checkboxes)
+        .filter(cb => cb.checked)
+        .map(cb => {
+          const label = document.querySelector(`label[for="${cb.id}"]`);
+          return label.querySelector('.order-name').textContent;
+        });
+
+      if (selectedOrders.length === 0) return;
+
+      // In production, this would send to EHR via API
+      console.log('Orders to place:', selectedOrders);
+
+      // Show confirmation
+      const message = `Selected ${selectedOrders.length} order(s):\n\n` +
+        selectedOrders.map(o => `• ${o}`).join('\n') +
+        '\n\nIn production, these would be sent to the EHR system via HL7/FHIR integration.\n\n' +
+        'This is a prototype - no actual orders will be placed.';
+
+      if (confirm(message)) {
+        // Simulate success
+        alert('✓ Orders submitted successfully (prototype mode)');
+
+        // Uncheck all
+        checkboxes.forEach(cb => cb.checked = false);
+        updateSelectedCount();
+
+        // In production, would show order confirmation numbers
+        // and update patient chart
+      }
+    });
+
+    // Load patient data
+    async function loadPatientData() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const patientId = urlParams.get('id') || 'P001';
+
+        const data = await fetchWithFallback(`/patients/${patientId}`);
+
+        // Update patient info
+        document.getElementById('patientName').textContent = data.patient_id || patientId;
+        document.getElementById('patientMeta').textContent =
+          `Bed: ${data.bed_number || 'ICU-12'} | Age: ${data.age || '67'} | Admit: 2 days ago`;
+
+        document.getElementById('riskScore').textContent =
+          Math.round(data.overall_score || 87);
+
+        // Update risk badge based on score
+        const score = data.overall_score || 87;
+        let riskClass = 'risk-badge--critical';
+        if (score < 40) riskClass = 'risk-badge--low';
+        else if (score < 60) riskClass = 'risk-badge--moderate';
+        else if (score < 80) riskClass = 'risk-badge--high';
+
+        const badge = document.querySelector('.risk-badge');
+        badge.className = `risk-badge ${riskClass}`;
+
+      } catch (error) {
+        console.error('Error loading patient data:', error);
+        // Use default sample data
+      }
+    }
+
+    // Initialize
+    updateSelectedCount();
+    loadPatientData();
+  </script>
+</body>
+</html>

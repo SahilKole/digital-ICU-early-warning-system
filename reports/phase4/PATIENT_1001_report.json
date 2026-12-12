@@ -1,0 +1,35 @@
+{
+    "patient_id": "PATIENT_1001",
+    "timestamp": "2026-08-25 10:47:01",
+    "risk_scores": {
+        "sepsis": 0.19794611039540186,
+        "respiratory_failure": 0.42545797224614623,
+        "aki": 0.13491795176812493,
+        "cardiac": 0.8833939002989416,
+        "mortality": 0.4533711717718314
+    },
+    "top_features": [
+        {
+            "name": "lactate",
+            "value": 2.6055133946511484
+        },
+        {
+            "name": "heart_rate",
+            "value": 65
+        }
+    ],
+    "recommendations": [
+        {
+            "outcome": "cardiac",
+            "risk_level": "CRITICAL",
+            "interventions": [],
+            "monitoring": [
+                "Continuous telemetry",
+                "Echo if new findings",
+                "Troponin q6h"
+            ],
+            "escalation": "Immediate attending notification required. Consider rapid response team activation."
+        }
+    ],
+    "model_details": "Ensemble Model V1"
+}

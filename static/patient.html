@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Details - SYNTHETIC DATA</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 1rem;
+        }
+        .warning-banner {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            color: #856404;
+        }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem;
+            margin: -1rem -1rem 1rem -1rem;
+        }
+        h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        h2 { font-size: 1.2rem; margin-top: 1.5rem; margin-bottom: 0.75rem; color: #2c3e50; }
+        nav { margin-top: 1rem; }
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            display: inline-block;
+            margin-right: 0.5rem;
+            background: #34495e;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        nav a:hover, nav a:focus {
+            background: #1abc9c;
+            outline: 2px solid #fff;
+        }
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            display: none;
+        }
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.1rem;
+            color: #666;
+        }
+        .patient-summary {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .patient-id {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .risk-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .risk-CRITICAL { background: #dc3545; color: white; }
+        .risk-HIGH { background: #fd7e14; color: white; }
+        .risk-MODERATE { background: #ffc107; color: #000; }
+        .risk-LOW { background: #28a745; color: white; }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .info-item {
+            padding: 0.75rem;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .info-label {
+            font-size: 0.85rem;
+            color: #666;
+            display: block;
+        }
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .outcomes-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        .outcomes-grid {
+            display: grid;
+            gap: 1rem;
+        }
+        @media (min-width: 768px) {
+            .outcomes-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .outcome-card {
+            padding: 1rem;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+        }
+        .outcome-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        .outcome-probability {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 0.5rem;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #28a745, #ffc107, #dc3545);
+            transition: width 0.3s ease;
+        }
+        .risk-factors {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        .factor-list {
+            list-style: none;
+        }
+        .factor-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+        .factor-name {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .recommendations {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        .recommendation-item {
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background: #e7f3ff;
+            border-left: 4px solid #0056b3;
+            border-radius: 4px;
+        }
+        .urgency {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .urgency-ASAP { background: #dc3545; color: white; }
+        .urgency-ROUTINE { background: #28a745; color: white; }
+        footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="warning-banner">
+        ⚠️ SYNTHETIC DATA ONLY - Academic Prototype - Not for Clinical Use
+    </div>
+
+    <header>
+        <h1>Patient Details</h1>
+        <p>Detailed risk assessment and clinical recommendations</p>
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/static/predict.html">Predict</a>
+            <a href="/static/models.html">Models</a>
+            <a href="/static/about.html">About</a>
+        </nav>
+    </header>
+
+    <main>
+        <div id="error-message" class="error-message" role="alert">
+            <strong>API Connection Error:</strong> Unable to load patient data.
+            <a href="/">Return to Dashboard</a>
+        </div>
+
+        <div id="loading" class="loading">Loading patient details...</div>
+
+        <div id="patient-content" style="display:none;">
+            <div class="patient-summary">
+                <div class="summary-header">
+                    <span id="patient-id" class="patient-id"></span>
+                    <span id="risk-badge" class="risk-badge"></span>
+                </div>
+                <div class="info-grid" id="patient-info"></div>
+            </div>
+
+            <div class="outcomes-section">
+                <h2>Risk Assessment - All Outcomes</h2>
+                <div class="outcomes-grid" id="outcomes-grid"></div>
+            </div>
+
+            <div class="risk-factors">
+                <h2>Top Risk Factors</h2>
+                <ul class="factor-list" id="risk-factors-list"></ul>
+            </div>
+
+            <div class="recommendations">
+                <h2>Clinical Recommendations</h2>
+                <div id="recommendations-list"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>ICU Patient Deterioration Prediction System | SYNTHETIC DATA ONLY</p>
+    </footer>
+
+    <script>
+        async function loadPatientDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const patientId = urlParams.get('id');
+
+            if (!patientId) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error-message').innerHTML = '<strong>Error:</strong> No patient ID specified. <a href="/">Return to Dashboard</a>';
+                document.getElementById('error-message').style.display = 'block';
+                return;
+            }
+
+            const errorDiv = document.getElementById('error-message');
+            const loadingDiv = document.getElementById('loading');
+            const contentDiv = document.getElementById('patient-content');
+
+            try {
+                const response = await fetch(`/patients/${patientId}`);
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        throw new Error('Patient not found');
+                    }
+                    throw new Error('API returned ' + response.status);
+                }
+
+                const patient = await response.json();
+                loadingDiv.style.display = 'none';
+                contentDiv.style.display = 'block';
+
+                // Patient summary
+                document.getElementById('patient-id').textContent = patient.patient_id;
+                document.getElementById('risk-badge').textContent = patient.risk_level;
+                document.getElementById('risk-badge').className = `risk-badge risk-${patient.risk_level}`;
+
+                // Patient info
+                const infoDiv = document.getElementById('patient-info');
+                infoDiv.innerHTML = `
+                    <div class="info-item">
+                        <span class="info-label">Bed Number</span>
+                        <span class="info-value">${patient.bed_number}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Age</span>
+                        <span class="info-value">${patient.age} years</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Sex</span>
+                        <span class="info-value">${patient.sex}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Admission Time</span>
+                        <span class="info-value">${patient.admission_hours}h</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Overall Score</span>
+                        <span class="info-value">${patient.overall_score}/100</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Trend</span>
+                        <span class="info-value">${patient.trend}</span>
+                    </div>
+                `;
+
+                // Outcomes
+                const outcomesGrid = document.getElementById('outcomes-grid');
+                const outcomes = patient.outcomes || {
+                    sepsis: patient.sepsis_prob,
+                    respiratory_failure: patient.resp_failure_prob,
+                    aki: patient.aki_prob,
+                    cardiac: patient.cardiac_prob,
+                    mortality: patient.mortality_prob
+                };
+
+                Object.entries(outcomes).forEach(([name, prob]) => {
+                    const card = document.createElement('div');
+                    card.className = 'outcome-card';
+                    const percentage = (prob * 100).toFixed(1);
+                    card.innerHTML = `
+                        <div class="outcome-name">${name.replace('_', ' ').toUpperCase()}</div>
+                        <div class="outcome-probability">${percentage}%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    `;
+                    outcomesGrid.appendChild(card);
+                });
+
+                // Risk factors
+                const factorsList = document.getElementById('risk-factors-list');
+                if (patient.top_risk_factors && patient.top_risk_factors.length > 0) {
+                    patient.top_risk_factors.forEach(factor => {
+                        const li = document.createElement('li');
+                        li.className = 'factor-item';
+                        li.innerHTML = `
+                            <span class="factor-name">${factor.feature}:</span>
+                            ${factor.value} (${factor.direction} risk, importance: ${(factor.importance * 100).toFixed(0)}%)
+                        `;
+                        factorsList.appendChild(li);
+                    });
+                } else {
+                    factorsList.innerHTML = '<li class="factor-item">No specific risk factors identified</li>';
+                }
+
+                // Recommendations
+                const recDiv = document.getElementById('recommendations-list');
+                if (patient.recommendations && patient.recommendations.length > 0) {
+                    patient.recommendations.forEach(rec => {
+                        const div = document.createElement('div');
+                        div.className = 'recommendation-item';
+                        div.innerHTML = `
+                            <span class="urgency urgency-${rec.urgency}">${rec.urgency}</span>
+                            <p><strong>${rec.text}</strong></p>
+                            <p style="font-size:0.9rem;color:#666;margin-top:0.5rem;">Reason: ${rec.reason}</p>
+                        `;
+                        recDiv.appendChild(div);
+                    });
+                } else {
+                    recDiv.innerHTML = '<p>Continue standard ICU monitoring protocols.</p>';
+                }
+
+            } catch (error) {
+                console.error('Error loading patient:', error);
+                loadingDiv.style.display = 'none';
+                errorDiv.innerHTML = `<strong>Error:</strong> ${error.message}. <a href="/">Return to Dashboard</a>`;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadPatientDetails);
+    </script>
+</body>
+</html>

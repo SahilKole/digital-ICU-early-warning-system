@@ -1,0 +1,130 @@
+﻿python : WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+At line:1 char:352
++ ... \EDI PROJECT"; python scripts/phase3/rebuild_ensemble.py 2>&1 | Tee-O ...
++                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: All lo...itten to STDERR:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+I0000 00:00:1792137804.404758   16876 port.cc:153] oneDNN custom operations are on. You may see slightly different 
+numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the 
+environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1792137810.126565   16876 port.cc:153] oneDNN custom operations are on. You may see slightly different 
+numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the 
+environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1792137813.209529   16876 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available 
+CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with 
+the appropriate compiler flags.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if 
+CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+E0000 00:00:1792137815.097528   16876 util.cc:131] oneDNN supports DT_BOOL only on platforms with AVX-512. Falling 
+back to the default Eigen-based implementation if present.
+WARNING:tensorflow:From 
+C:\Users\91960\AppData\Local\Programs\Python\Python311\Lib\site-packages\keras\src\backend\tensorflow\core.py:233: The 
+name tf.placeholder is deprecated. Please use tf.compat.v1.placeholder instead.
+
+C:\Users\91960\AppData\Local\Programs\Python\Python311\Lib\site-packages\keras\src\layers\layer.py:1039: UserWarning: 
+Layer 'attention_layer' (of type AttentionLayer) was passed an input with a mask attached to it. However, this layer 
+does not support masking and will therefore destroy the mask information. Downstream layers will not see the mask.
+  warnings.warn(
+================================================================================
+ENSEMBLE REBUILD - VALIDATION-BASED SELECTION
+================================================================================
+
+Traceback (most recent call last):
+Loading data...
+Validation: (6595, 24, 77), Test: (6632, 24, 77)
+
+STEP 1: Generating base model predictions...
+--------------------------------------------------------------------------------
+✓ XGBoost predictions generated
+✓ LSTM predictions generated
+✓ Attention-LSTM predictions generated
+
+STEP 2: Building ensemble methods...
+--------------------------------------------------------------------------------
+
+METHOD 1: Simple Average Ensemble
+✓ Simple average computed
+
+METHOD 2: Regularized Stacking (LogisticRegression C=0.1, class_weight='balanced')
+Training with 5-fold cross-validation on validation set...
+  Training sepsis... coef=[3.112, 3.381, 4.496]
+  Training respiratory_failure... coef=[0.202, 0.628, 1.187]
+  Training aki... coef=[2.073, 2.533, 5.762]
+  Training cardiac... coef=[-0.014, 0.120, 0.105]
+  Training mortality... coef=[0.202, 0.521, 1.148]
+✓ Regularized stacking complete
+
+================================================================================
+STEP 3: VALIDATION SET EVALUATION (for method selection)
+================================================================================
+
+Simple Average:
+Outcome              AUROC      AUPRC      Prevalence  
+--------------------------------------------------------------------------------
+sepsis               0.8053     0.1211     0.0346      
+respiratory_failure  0.6494     0.0280     0.0100      
+aki                  0.8657     0.0939     0.0199      
+cardiac              0.5315     0.0108     0.0096      
+mortality            0.6521     0.0231     0.0100      
+AVERAGE              0.7008     0.0554    
+
+Regularized Stacking:
+Outcome              AUROC      AUPRC      Prevalence  
+--------------------------------------------------------------------------------
+sepsis               0.8012     0.1160     0.0346      
+respiratory_failure  0.6271     0.0170     0.0100      
+aki                  0.8612     0.0834     0.0199      
+cardiac              0.4231     0.0077     0.0096      
+mortality            0.6320     0.0169     0.0100      
+AVERAGE              0.6689     0.0482    
+
+✓ Validation results saved to: reports/phase3/ensemble_validation_comparison.csv
+
+================================================================================
+STEP 4: METHOD SELECTION (based on validation AUROC)
+================================================================================
+
+Simple Average:        Avg AUROC = 0.7008
+Regularized Stacking:  Avg AUROC = 0.6689
+
+✓ SELECTED: Simple Average (better validation AUROC)
+
+Command used for selection:
+  python -c "import pandas as pd; df=pd.read_csv('reports/phase3/ensemble_validation_comparison.csv'); 
+             print(df.groupby('method')['auroc'].mean())"
+
+================================================================================
+STEP 5: TEST SET EVALUATION (final, single evaluation)
+================================================================================
+
+Selected Method: Simple Average
+
+Outcome              AUROC      95% CI                    AUPRC      Prev      
+--------------------------------------------------------------------------------
+sepsis               0.7550     [0.7255, 0.7826]   0.0830     0.0309    
+respiratory_failure  0.6236     [0.5639, 0.6811]   0.0134     0.0101    
+aki                  0.8264     [0.7928, 0.8594]   0.0849     0.0217    
+cardiac              0.6777     [0.6154, 0.7416]   0.0348     0.0101    
+mortality            0.6299     [0.5698, 0.6879]   0.0139     0.0101    
+AVERAGE              0.7025    
+
+================================================================================
+STEP 6: Updating evaluation_results.csv
+================================================================================
+
+  File "C:\Users\91960\OneDrive\Desktop\EDI PROJECT\scripts\phase3\rebuild_ensemble.py", line 405, in <module>
+✓ Updated: C:\Users\91960\OneDrive\Desktop\EDI PROJECT\reports\phase3\evaluation_results.csv
+  Rows: 20 (4 models × 5 outcomes)
+
+================================================================================
+STEP 7: Documenting method selection
+================================================================================
+
+    f.write("  3 of 5 outcomes had negative total coefficients → AUROC < 0.4\n")
+  File "C:\Users\91960\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 50: character maps to <undefined>

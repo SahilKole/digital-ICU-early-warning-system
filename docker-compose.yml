@@ -1,0 +1,78 @@
+# ICU Risk Prediction API - Docker Compose Configuration
+# Local development and testing deployment
+
+version: '3.8'
+
+services:
+  # API Service
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: icu-risk-api
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - LOG_LEVEL=info
+      # Database connection (if PostgreSQL enabled)
+      - DATABASE_URL=postgresql://icu_user:icu_password@postgres:5432/icu_risk_db
+    volumes:
+      # Mount logs directory for persistence
+      - ./logs:/app/logs
+    networks:
+      - icu-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # PostgreSQL Database (Optional - for future data persistence)
+  postgres:
+    image: postgres:15-alpine
+    container_name: icu-postgres
+    environment:
+      POSTGRES_DB: icu_risk_db
+      POSTGRES_USER: icu_user
+      POSTGRES_PASSWORD: icu_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - icu-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U icu_user -d icu_risk_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Optional: Redis for caching (future enhancement)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: icu-redis
+  #   ports:
+  #     - "6379:6379"
+  #   networks:
+  #     - icu-network
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 10s
+  #     timeout: 3s
+  #     retries: 3
+
+networks:
+  icu-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    driver: local

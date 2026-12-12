@@ -1,0 +1,47 @@
+# Vital Signs (9)
+hr
+sbp
+dbp
+map
+rr
+temp
+spo2
+fio2
+ph
+# Lab Values (12)
+lactate
+creatinine
+bun
+wbc
+hemoglobin
+platelets
+bilirubin
+alt
+ast
+sodium
+potassium
+procalcitonin
+# Demographics (6)
+age
+gender
+bmi
+apache_iii
+charlson_index
+icu_type_micu
+# Interventions (5)
+vasopressor_use
+antibiotic_use
+mechanical_ventilation
+fluid_balance_ml
+diuretic_use
+# Derived Features (10)
+shock_index
+pf_ratio
+qsofa
+sofa_score
+lactate_clearance
+creatinine_ratio
+delta_hr
+delta_sbp
+delta_rr
+hours_since_admission

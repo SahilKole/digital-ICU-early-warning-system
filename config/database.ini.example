@@ -1,0 +1,6 @@
+[postgresql]
+host=localhost
+port=5432
+database=icu_ai_data
+user=icu_data_admin
+password=your_password_here

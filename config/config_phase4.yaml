@@ -1,0 +1,32 @@
+models:
+  xgboost:
+    sepsis: "models/phase3/xgboost/xgb_sepsis.pkl"
+    respiratory_failure: "models/phase3/xgboost/xgb_respiratory_failure.pkl"
+    aki: "models/phase3/xgboost/xgb_aki.pkl"
+    cardiac: "models/phase3/xgboost/xgb_cardiac.pkl"
+    mortality: "models/phase3/xgboost/xgb_mortality.pkl"
+  lstm: "models/phase3/lstm/lstm_model.keras"
+  attention: "models/phase3/attention/attention_lstm_model.keras"
+  ensemble: "models/phase3/ensemble/meta_learners.pkl"
+data:
+  scaler: "data/processed/feature_scaler.pkl"
+  feature_names: "data/processed/feature_names.json"
+outcomes:
+  - "sepsis"
+  - "respiratory_failure"
+  - "aki"
+  - "cardiac"
+  - "mortality"
+risk_thresholds:
+  critical: 80
+  high: 60
+  moderate: 40
+  low: 0
+colors:
+  critical: "#FF0000"
+  high: "#FF6B35"
+  moderate: "#FFB800"
+  low: "#28A745"
+api:
+  host: "0.0.0.0"
+  port: 8000

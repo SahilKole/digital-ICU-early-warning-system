@@ -1,0 +1,41 @@
+# ICU Risk Prediction API - Kubernetes Service
+# Exposes the API deployment within the cluster
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: icu-risk-api
+  namespace: default
+  labels:
+    app: icu-risk-api
+    component: backend
+spec:
+  type: ClusterIP  # Use LoadBalancer for external access, or NodePort for testing
+  selector:
+    app: icu-risk-api
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+    protocol: TCP
+  sessionAffinity: None
+
+---
+# Optional: Headless service for StatefulSet or direct pod access
+apiVersion: v1
+kind: Service
+metadata:
+  name: icu-risk-api-headless
+  namespace: default
+  labels:
+    app: icu-risk-api
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: icu-risk-api
+  ports:
+  - name: http
+    port: 8000
+    targetPort: http
+    protocol: TCP

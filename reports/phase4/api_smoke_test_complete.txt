@@ -1,0 +1,34 @@
+﻿API SMOKE TEST RESULTS
+Date: 2026-12-07 17:37
+Server: http://127.0.0.1:8000
+
+ENDPOINT TESTS:
+===============
+
+1. GET /health
+Status: 200 OK
+Response: {"status":"healthy","models_loaded":true}
+✓ PASS
+
+2. GET /models/info
+Status: 200 OK
+Response: {"models_loaded":true,"feature_count":77,"outcome_names":["sepsis","respiratory_failure","aki","cardiac","mortality"]}
+
+✓ PASS
+
+3. GET /patients
+Status: 200 OK
+Response length: 1305 chars
+✓ PASS
+
+4. GET /patients/P001
+Status: 200 OK
+Response: {"patient_id":"P001","bed_number":"ICU-1","age":65,"sex":"M","admission_hours":24,"overall_score":75...
+✓ PASS
+
+5. GET /patients/INVALID_ID (expect 404)
+Response: {"detail":"Patient INVALID_ID not found"}
+HTTP_CODE:404
+
+✓ PASS (404 as expected)
+

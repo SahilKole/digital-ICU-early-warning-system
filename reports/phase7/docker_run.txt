@@ -1,0 +1,30 @@
+# Phase 7: Container Run Tests
+# Date: 2026-10-17
+# Status: NOT RUN - Docker not available
+
+=== Container Startup Test ===
+STATUS: NOT RUN
+REASON: Docker not available - cannot run container
+
+=== Health Endpoint Test ===
+URL: http://localhost:8000/health
+STATUS: NOT RUN
+REASON: Container not running
+EXPECTED RESPONSE: {"status": "healthy", "models_loaded": true}
+ACTUAL RESPONSE: N/A
+
+=== Models Status Endpoint Test ===
+URL: http://localhost:8000/models/status
+STATUS: NOT RUN
+REASON: Container not running
+EXPECTED RESPONSE: Model information and status
+ACTUAL RESPONSE: N/A
+
+=== Container Cleanup ===
+STATUS: NOT RUN
+REASON: No container was started
+COMMAND: docker stop icu-ai-test && docker rm icu-ai-test
+OUTPUT: N/A
+
+=== SUMMARY ===
+All container runtime tests skipped - Docker not available in environment.

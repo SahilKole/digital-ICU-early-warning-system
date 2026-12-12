@@ -1,0 +1,90 @@
+{
+    "patient_id": "PATIENT_1003",
+    "timestamp": "2026-08-25 10:47:01",
+    "risk_scores": {
+        "sepsis": 0.8540448403626787,
+        "respiratory_failure": 0.7880207108165387,
+        "aki": 0.7995741562537256,
+        "cardiac": 0.2767711290742574,
+        "mortality": 0.6914564753457192
+    },
+    "top_features": [
+        {
+            "name": "lactate",
+            "value": 1.8449973723969402
+        },
+        {
+            "name": "heart_rate",
+            "value": 77
+        }
+    ],
+    "recommendations": [
+        {
+            "outcome": "sepsis",
+            "risk_level": "CRITICAL",
+            "interventions": [
+                {
+                    "action": "CBC with differential",
+                    "urgency": "URGENT",
+                    "rationale": "Abnormal WBC count"
+                },
+                {
+                    "action": "Consider infectious workup",
+                    "urgency": "URGENT",
+                    "rationale": "Identify source of infection"
+                }
+            ],
+            "monitoring": [
+                "Monitor temperature q30min",
+                "Urine output q1h",
+                "Repeat cultures if no improvement in 48h",
+                "Lactate q2h"
+            ],
+            "escalation": "Immediate attending notification required. Consider rapid response team activation."
+        },
+        {
+            "outcome": "respiratory_failure",
+            "risk_level": "CRITICAL",
+            "interventions": [],
+            "monitoring": [
+                "SpO2 continuous",
+                "ABG q4h",
+                "Chest X-ray q12h"
+            ],
+            "escalation": "Immediate attending notification required. Consider rapid response team activation."
+        },
+        {
+            "outcome": "aki",
+            "risk_level": "CRITICAL",
+            "interventions": [],
+            "monitoring": [
+                "Daily weight",
+                "Strict I&O",
+                "BMP q6h"
+            ],
+            "escalation": "Immediate attending notification required. Consider rapid response team activation."
+        },
+        {
+            "outcome": "mortality",
+            "risk_level": "CRITICAL",
+            "interventions": [
+                {
+                    "action": "ICU attending review",
+                    "urgency": "STAT",
+                    "rationale": "High risk of mortality"
+                },
+                {
+                    "action": "Goals of care discussion",
+                    "urgency": "URGENT",
+                    "rationale": "Establish care alignment"
+                }
+            ],
+            "monitoring": [
+                "Nursing 1:1 if critical",
+                "Hourly vital signs"
+            ],
+            "escalation": "Immediate attending notification required. Consider rapid response team activation."
+        }
+    ],
+    "model_details": "Ensemble Model V1"
+}

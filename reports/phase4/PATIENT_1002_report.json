@@ -1,0 +1,64 @@
+{
+    "patient_id": "PATIENT_1002",
+    "timestamp": "2026-08-25 10:47:01",
+    "risk_scores": {
+        "sepsis": 0.6630322619174406,
+        "respiratory_failure": 0.12204366973155177,
+        "aki": 0.11374713115521287,
+        "cardiac": 0.6846614887534634,
+        "mortality": 0.4789258386856804
+    },
+    "top_features": [
+        {
+            "name": "lactate",
+            "value": 1.7062684075649948
+        },
+        {
+            "name": "heart_rate",
+            "value": 125
+        }
+    ],
+    "recommendations": [
+        {
+            "outcome": "sepsis",
+            "risk_level": "HIGH",
+            "interventions": [
+                {
+                    "action": "CBC with differential",
+                    "urgency": "URGENT",
+                    "rationale": "Abnormal WBC count"
+                },
+                {
+                    "action": "Consider infectious workup",
+                    "urgency": "URGENT",
+                    "rationale": "Identify source of infection"
+                }
+            ],
+            "monitoring": [
+                "Monitor temperature q30min",
+                "Urine output q1h",
+                "Repeat cultures if no improvement in 48h",
+                "Lactate q2h"
+            ],
+            "escalation": "Notify attending physician within 30 minutes. Increase monitoring frequency."
+        },
+        {
+            "outcome": "cardiac",
+            "risk_level": "HIGH",
+            "interventions": [
+                {
+                    "action": "12-lead ECG stat",
+                    "urgency": "STAT",
+                    "rationale": "Abnormal heart rate"
+                }
+            ],
+            "monitoring": [
+                "Continuous telemetry",
+                "Echo if new findings",
+                "Troponin q6h"
+            ],
+            "escalation": "Notify attending physician within 30 minutes. Increase monitoring frequency."
+        }
+    ],
+    "model_details": "Ensemble Model V1"
+}

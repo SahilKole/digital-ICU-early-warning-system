@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Deterioration Predictor & What-If Simulator</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --navy: #0b1120;
+            --navy-light: #1e293b;
+            --accent: #0284c7;
+            --accent-bright: #0ea5e9;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .disclaimer {
+            background: #fef3c7;
+            color: #92400e;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.4rem 1rem;
+            border-bottom: 1px solid #fde68a;
+        }
+        header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            color: #ffffff;
+            padding: 1.25rem 2rem;
+            box-shadow: 0 4px 16px rgba(11, 17, 32, 0.2);
+        }
+        .header-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .brand h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+        .pulse-dot {
+            width: 11px;
+            height: 11px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+        }
+        .brand p {
+            color: #94a3b8;
+            font-size: 0.84rem;
+            margin-top: 0.2rem;
+        }
+        nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+        nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 0.55rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            background: rgba(255, 255, 255, 0.07);
+        }
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+        nav a.active {
+            background: var(--accent-bright);
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(14, 165, 233, 0.45);
+        }
+        main {
+            max-width: 1060px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }
+        .pipeline-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-chip {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            color: #0369a1;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1.25rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 720px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+        .divider {
+            font-weight: 800;
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-align: center;
+        }
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.88rem;
+            margin-bottom: 0.45rem;
+        }
+        select, input[type="file"] {
+            width: 100%;
+            padding: 0.72rem 0.9rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            background: #f8fafc;
+            color: var(--text);
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--accent-bright);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+        }
+        .primary-btn {
+            width: 100%;
+            padding: 0.9rem 1.25rem;
+            background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .primary-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.4);
+        }
+        .primary-btn:disabled {
+            background: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .alert-box {
+            padding: 0.85rem 1.1rem;
+            border-radius: 10px;
+            margin-top: 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: none;
+        }
+        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+        .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+
+        /* What-If Clinical Simulator Panel */
+        .simulator-panel {
+            display: none;
+            margin-top: 1.75rem;
+            background: linear-gradient(180deg, #f8fafc 0%, #f0f9ff 100%);
+            border: 1px solid #bae6fd;
+            border-radius: 14px;
+            padding: 1.35rem 1.5rem;
+        }
+        .sim-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .sim-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+        .preset-btn {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .preset-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: #f0f9ff;
+        }
+        .preset-btn.reset {
+            background: #fee2e2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+        .sliders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 0.9rem;
+        }
+        .slider-box {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 0.95rem;
+        }
+        .slider-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.84rem;
+            margin-bottom: 0.35rem;
+        }
+        .slider-val {
+            font-weight: 800;
+            color: var(--accent);
+            background: #f0f9ff;
+            padding: 0.1rem 0.5rem;
+            border-radius: 6px;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: #0284c7;
+            cursor: pointer;
+        }
+        .slider-bounds {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-top: 0.15rem;
+        }
+
+        .results-panel {
+            display: none;
+            margin-top: 1.75rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 760px) {
+            .hero-grid { grid-template-columns: 1fr; }
+        }
+        .hero-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .delta-pill {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+        .vitals-snapshot {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        .vital-mini {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.45rem 0.5rem;
+            text-align: center;
+        }
+        .vital-mini span { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+        .vital-mini strong { font-size: 0.95rem; color: var(--text); }
+        .chart-card {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.78rem;
+            margin-top: 0.5rem;
+            color: #cbd5e1;
+        }
+        .outcomes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .outcome-tile {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .outcome-tile .name {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .outcome-tile .val {
+            font-size: 1.45rem;
+            font-weight: 800;
+            margin-top: 0.25rem;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+        @media (max-width: 760px) {
+            .two-col { grid-template-columns: 1fr; }
+        }
+        h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+        .shap-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 0.75rem 0.95rem;
+            border-radius: 10px;
+            margin-bottom: 0.55rem;
+        }
+        .rec-item {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 4px solid #f59e0b;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.55rem;
+        }
+        .rec-item.STAT {
+            background: #fef2f2;
+            border-color: #fecaca;
+            border-left-color: #dc2626;
+        }
+        .rec-item.URGENT {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            border-left-color: #ea580c;
+        }
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="disclaimer">
+        ⚠️ SYNTHETIC DATA ONLY — Academic Research Prototype — Not for Clinical Decision Making
+    </div>
+
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1><span class="pulse-dot"></span> ICU Early Warning Command Center</h1>
+                <p>Multi-Model Deterioration Surveillance • XGBoost + LSTM + Temporal Transformer + SHAP</p>
+            </div>
+            <nav>
+                <a href="/">Dashboard</a>
+                <a href="/static/predict.html" class="active">Predict</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="card">
+            <div class="pipeline-steps">
+                <span class="step-chip">1. 24h Time-Series (77 Features)</span>
+                <span class="step-chip">2. XGBoost + LSTM + Transformer</span>
+                <span class="step-chip">3. What-If Intervention Simulator</span>
+                <span class="step-chip">4. SHAP Feature Attribution</span>
+                <span class="step-chip">5. STAT Clinical Alerts</span>
+            </div>
+
+            <form id="predict-form">
+                <div class="form-grid">
+                    <div>
+                        <label for="sample-patient">Select ICU Patient Cohort Profile</label>
+                        <select id="sample-patient">
+                            <option value="">-- Choose ICU patient --</option>
+                            <option value="P001">P001 — High Risk (Sepsis / Deteriorating)</option>
+                            <option value="P002">P002 — Moderate Risk (Borderline Vitals)</option>
+                            <option value="P003">P003 — Low Risk (Stable Recovery)</option>
+                            <option value="P004">P004 — Critical Risk (Septic Shock / Multi-Organ)</option>
+                        </select>
+                    </div>
+
+                    <div class="divider">OR</div>
+
+                    <div>
+                        <label for="json-file">Upload 24-Hour Patient JSON</label>
+                        <input type="file" id="json-file" accept=".json">
+                    </div>
+                </div>
+
+                <button type="submit" id="predict-btn" class="primary-btn">Run Multi-Model Prediction & SHAP Analysis</button>
+            </form>
+
+            <div id="error-message" class="alert-box alert-error" role="alert"></div>
+            <div id="success-message" class="alert-box alert-success" role="alert"></div>
+
+            <!-- Interactive What-If Clinical Intervention Simulator -->
+            <section id="simulator-panel" class="simulator-panel">
+                <div class="sim-header">
+                    <div>
+                        <h3 style="margin-bottom:2px;">🩺 Interactive "What-If" Clinical Intervention Simulator</h3>
+                        <p style="font-size:0.82rem; color:var(--muted);">Adjust vitals/labs or apply a treatment protocol to see real-time risk reduction & SHAP shifts.</p>
+                    </div>
+                    <div class="sim-presets">
+                        <button type="button" class="preset-btn" onclick="applyIntervention('oxygen')">+ O₂ Therapy</button>
+                        <button type="button" class="preset-btn" onclick="applyIntervention('fluids')">+ IV Fluid Bolus</button>
+                        <button type="button" class="preset-btn" onclick="applyIntervention('bundle')">+ Full Sepsis Bundle</button>
+                        <button type="button" class="preset-btn reset" onclick="resetSimulator()">↺ Reset Baseline</button>
+                    </div>
+                </div>
+
+                <div class="sliders-grid">
+                    <div class="slider-box">
+                        <div class="slider-top">
+                            <strong>Serum Lactate</strong>
+                            <span class="slider-val" id="val-lactate">4.0 mmol/L</span>
+                        </div>
+                        <input type="range" id="sim-lactate" min="0.6" max="9.0" step="0.1" value="4.0">
+                        <div class="slider-bounds"><span>0.6 (Normal)</span><span>9.0 (Severe Shock)</span></div>
+                    </div>
+
+                    <div class="slider-box">
+                        <div class="slider-top">
+                            <strong>Systolic BP (SBP)</strong>
+                            <span class="slider-val" id="val-sbp">90 mmHg</span>
+                        </div>
+                        <input type="range" id="sim-sbp" min="65" max="150" step="1" value="90">
+                        <div class="slider-bounds"><span>65 (Hypotensive)</span><span>150 (Normal/High)</span></div>
+                    </div>
+
+                    <div class="slider-box">
+                        <div class="slider-top">
+                            <strong>Oxygen Saturation (SpO₂)</strong>
+                            <span class="slider-val" id="val-spo2">90%</span>
+                        </div>
+                        <input type="range" id="sim-spo2" min="78" max="100" step="1" value="90">
+                        <div class="slider-bounds"><span>78% (Hypoxic)</span><span>100% (Optimal)</span></div>
+                    </div>
+
+                    <div class="slider-box">
+                        <div class="slider-top">
+                            <strong>Inspired O₂ (FiO₂)</strong>
+                            <span class="slider-val" id="val-fio2">60%</span>
+                        </div>
+                        <input type="range" id="sim-fio2" min="21" max="100" step="1" value="60">
+                        <div class="slider-bounds"><span>21% (Room Air)</span><span>100% (Max Support)</span></div>
+                    </div>
+
+                    <div class="slider-box">
+                        <div class="slider-top">
+                            <strong>Serum Creatinine</strong>
+                            <span class="slider-val" id="val-creatinine">2.5 mg/dL</span>
+                        </div>
+                        <input type="range" id="sim-creatinine" min="0.6" max="6.0" step="0.1" value="2.5">
+                        <div class="slider-bounds"><span>0.6 (Normal)</span><span>6.0 (Renal Failure)</span></div>
+                    </div>
+
+                    <div class="slider-box">
+                        <div class="slider-top">
+                            <strong>Heart Rate (HR)</strong>
+                            <span class="slider-val" id="val-hr">120 bpm</span>
+                        </div>
+                        <input type="range" id="sim-hr" min="55" max="165" step="1" value="120">
+                        <div class="slider-bounds"><span>55 (Resting)</span><span>165 (Tachycardia)</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <div id="results" class="results-panel">
+                <div id="results-content"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        AI-Based ICU Early Warning System • Data Preprocessing → XGBoost / LSTM / Transformer → SHAP Explainability → eICU-CRD Validation
+    </footer>
+
+    <script>
+        const form = document.getElementById('predict-form');
+        const sampleSelect = document.getElementById('sample-patient');
+        const fileInput = document.getElementById('json-file');
+        const errorDiv = document.getElementById('error-message');
+        const successDiv = document.getElementById('success-message');
+        const simulatorPanel = document.getElementById('simulator-panel');
+        const resultsDiv = document.getElementById('results');
+        const resultsContent = document.getElementById('results-content');
+        const predictBtn = document.getElementById('predict-btn');
+
+        // Store original baseline 24-hour trajectory & baseline score for What-If comparisons
+        let baselinePayload = null;
+        let baselineScore = null;
+        let simDebounceTimer = null;
+
+        const simControls = {
+            lactate: document.getElementById('sim-lactate'),
+            sbp: document.getElementById('sim-sbp'),
+            spo2: document.getElementById('sim-spo2'),
+            fio2: document.getElementById('sim-fio2'),
+            creatinine: document.getElementById('sim-creatinine'),
+            hr: document.getElementById('sim-hr'),
+        };
+
+        sampleSelect.addEventListener('change', () => {
+            if (sampleSelect.value) fileInput.value = '';
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) sampleSelect.value = '';
+        });
+
+        function updateSliderLabels() {
+            document.getElementById('val-lactate').textContent = `${Number(simControls.lactate.value).toFixed(1)} mmol/L`;
+            document.getElementById('val-sbp').textContent = `${simControls.sbp.value} mmHg`;
+            document.getElementById('val-spo2').textContent = `${simControls.spo2.value}%`;
+            document.getElementById('val-fio2').textContent = `${simControls.fio2.value}%`;
+            document.getElementById('val-creatinine').textContent = `${Number(simControls.creatinine.value).toFixed(1)} mg/dL`;
+            document.getElementById('val-hr').textContent = `${simControls.hr.value} bpm`;
+        }
+
+        function syncSlidersFromMeasurement(lastStep) {
+            simControls.lactate.value = lastStep.lactate ?? 1.2;
+            simControls.sbp.value = Math.round(lastStep.sbp ?? 120);
+            simControls.spo2.value = Math.round(lastStep.spo2 ?? 98);
+            const rawFio2 = lastStep.fio2 ?? 0.21;
+            simControls.fio2.value = Math.round(rawFio2 <= 1.0 ? rawFio2 * 100 : rawFio2);
+            simControls.creatinine.value = lastStep.creatinine ?? 1.0;
+            simControls.hr.value = Math.round(lastStep.hr ?? 80);
+            updateSliderLabels();
+        }
+
+        Object.values(simControls).forEach(slider => {
+            slider.addEventListener('input', () => {
+                updateSliderLabels();
+                clearTimeout(simDebounceTimer);
+                simDebounceTimer = setTimeout(() => {
+                    if (baselinePayload) runSimulatedPrediction();
+                }, 180);
+            });
+        });
+
+        function applyIntervention(type) {
+            if (!baselinePayload) return;
+            if (type === 'oxygen') {
+                simControls.spo2.value = Math.min(99, Number(simControls.spo2.value) + 10);
+                simControls.fio2.value = Math.max(28, Number(simControls.fio2.value) - 35);
+            } else if (type === 'fluids') {
+                simControls.sbp.value = Math.min(126, Number(simControls.sbp.value) + 28);
+                simControls.hr.value = Math.max(76, Number(simControls.hr.value) - 26);
+                simControls.lactate.value = Math.max(1.1, (Number(simControls.lactate.value) - 2.6).toFixed(1));
+            } else if (type === 'bundle') {
+                simControls.spo2.value = 98;
+                simControls.fio2.value = 30;
+                simControls.sbp.value = 122;
+                simControls.hr.value = 82;
+                simControls.lactate.value = 1.3;
+                simControls.creatinine.value = Math.max(1.0, (Number(simControls.creatinine.value) - 1.4).toFixed(1));
+            }
+            updateSliderLabels();
+            runSimulatedPrediction();
+        }
+
+        function resetSimulator() {
+            if (!baselinePayload) return;
+            const last = baselinePayload.measurements[baselinePayload.measurements.length - 1];
+            syncSlidersFromMeasurement(last);
+            executeInference(baselinePayload, true);
+        }
+
+        function buildSimulatedPayload() {
+            const cloned = JSON.parse(JSON.stringify(baselinePayload));
+            const target = {
+                lactate: Number(simControls.lactate.value),
+                sbp: Number(simControls.sbp.value),
+                spo2: Number(simControls.spo2.value),
+                fio2: Number(simControls.fio2.value) / 100.0,
+                creatinine: Number(simControls.creatinine.value),
+                hr: Number(simControls.hr.value),
+            };
+
+            // Smoothly ramp the intervention over the final 6 hours (hours 19-24)
+            const total = cloned.measurements.length;
+            const rampStart = Math.max(0, total - 6);
+            for (let i = rampStart; i < total; i++) {
+                const alpha = (i - rampStart + 1) / (total - rampStart);
+                const m = cloned.measurements[i];
+                m.lactate = Number((m.lactate + alpha * (target.lactate - m.lactate)).toFixed(2));
+                m.sbp = Number((m.sbp + alpha * (target.sbp - m.sbp)).toFixed(1));
+                m.dbp = Number(Math.max(40, m.sbp * 0.58).toFixed(1));
+                m.map_bp = Number(((m.sbp + 2 * m.dbp) / 3).toFixed(1));
+                m.spo2 = Number((m.spo2 + alpha * (target.spo2 - m.spo2)).toFixed(1));
+                m.fio2 = Number(( (m.fio2 <= 1 ? m.fio2 : m.fio2/100) + alpha * (target.fio2 - (m.fio2 <= 1 ? m.fio2 : m.fio2/100)) ).toFixed(2));
+                m.creatinine = Number((m.creatinine + alpha * (target.creatinine - m.creatinine)).toFixed(2));
+                m.hr = Number((m.hr + alpha * (target.hr - m.hr)).toFixed(1));
+            }
+            return cloned;
+        }
+
+        function runSimulatedPrediction() {
+            const simPayload = buildSimulatedPayload();
+            executeInference(simPayload, false);
+        }
+
+        function buildTelemetrySvg(measurements) {
+            const w = 860, h = 165, pad = 24;
+            const n = measurements.length;
+            const toPoints = (arr, minV, maxV) => arr.map((v, idx) => {
+                const x = pad + (idx / Math.max(n - 1, 1)) * (w - 2 * pad);
+                const norm = Math.max(0, Math.min(1, (v - minV) / (maxV - minV)));
+                const y = (h - pad) - norm * (h - 2 * pad);
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            }).join(' ');
+
+            const hrPts = toPoints(measurements.map(m => m.hr ?? 80), 50, 165);
+            const mapPts = toPoints(measurements.map(m => m.map_bp ?? 85), 40, 120);
+            const spo2Pts = toPoints(measurements.map(m => m.spo2 ?? 98), 75, 100);
+            const lacPts = toPoints(measurements.map(m => m.lactate ?? 1.0), 0.5, 9.0);
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block; margin-top:0.6rem;">
+                    <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#1e293b" stroke-width="1"/>
+                    <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+                    <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#334155" stroke-width="1"/>
+                    <polyline fill="none" stroke="#f43f5e" stroke-width="2.5" points="${hrPts}"/>
+                    <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${mapPts}"/>
+                    <polyline fill="none" stroke="#22c55e" stroke-width="2.5" points="${spo2Pts}"/>
+                    <polyline fill="none" stroke="#f59e0b" stroke-width="2.5" points="${lacPts}"/>
+                    <text x="${pad}" y="${h - 6}" fill="#94a3b8" font-size="11">Hour 1 (ICU Admission)</text>
+                    <text x="${w / 2 - 30}" y="${h - 6}" fill="#94a3b8" font-size="11">Hour 12</text>
+                    <text x="${w - pad - 115}" y="${h - 6}" fill="#94a3b8" font-size="11">Hour 24 (Simulated)</text>
+                </svg>
+            `;
+        }
+
+        async function executeInference(predictData, isBaseline) {
+            errorDiv.style.display = 'none';
+            predictBtn.disabled = true;
+            predictBtn.textContent = 'Running Ensemble & SHAP Attribution...';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(predictData)
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || `API error: ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (isBaseline) {
+                    baselineScore = result.overall_score;
+                }
+
+                const latest = predictData.measurements[predictData.measurements.length - 1];
+                const diff = baselineScore !== null ? result.overall_score - baselineScore : 0;
+                const deltaHtml = (!isBaseline && diff !== 0)
+                    ? `<span class="delta-pill" style="background:${diff < 0 ? '#dcfce7' : '#fee2e2'}; color:${diff < 0 ? '#15803d' : '#b91c1c'};">
+                        ${diff < 0 ? `▼ ${Math.abs(diff)} pts Risk Reduction vs Baseline (${baselineScore}→${result.overall_score})` : `▲ +${diff} pts Risk Increase vs Baseline`}
+                       </span>`
+                    : `<span class="delta-pill" style="background:#e2e8f0; color:#475569;">Baseline Telemetry State</span>`;
+
+                successDiv.textContent = `✓ Multi-model inference & SHAP explanation updated for ${result.patient_id} (${result.processing_time_ms.toFixed(1)} ms)`;
+                successDiv.style.display = 'block';
+                simulatorPanel.style.display = 'block';
+
+                const riskColors = {
+                    'CRITICAL': '#dc2626',
+                    'HIGH': '#ea580c',
+                    'MODERATE': '#d97706',
+                    'LOW': '#16a34a'
+                };
+                const badgeColor = riskColors[result.overall_risk] || '#0284c7';
+                const radius = 38;
+                const circumference = 2 * Math.PI * radius;
+                const offset = circumference - (result.overall_score / 100) * circumference;
+
+                const shapHtml = (result.top_risk_factors || []).map(f => {
+                    const name = f.feature || f.name || 'feature';
+                    const imp = Math.abs(f.shap_value ?? f.importance ?? 0);
+                    const pct = Math.min(Math.round(imp * 500), 100);
+                    const isUp = (f.shap_value ?? 1) >= 0 || f.direction === 'increases';
+                    return `
+                        <div class="shap-item">
+                            <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:5px;">
+                                <strong>${name}</strong>
+                                <span style="font-weight:700; color:${isUp ? '#dc2626' : '#16a34a'};">
+                                    ${isUp ? '▲ Increases Risk' : '▼ Protective'} (${imp.toFixed(4)})
+                                </span>
+                            </div>
+                            <div style="background:#e2e8f0; height:7px; border-radius:999px; overflow:hidden;">
+                                <div style="width:${Math.max(pct, 10)}%; height:100%; background:${isUp ? '#dc2626' : '#16a34a'};"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const recsHtml = (result.recommendations || []).map(r => `
+                    <div class="rec-item ${r.urgency || ''}">
+                        <div style="font-weight:800; font-size:0.9rem;">[${r.urgency || 'ALERT'}] ${r.text || r.action || ''}</div>
+                        <div style="font-size:0.83rem; color:#475569; margin-top:2px;">${r.reason || ''}</div>
+                    </div>
+                `).join('');
+
+                resultsContent.innerHTML = `
+                    <div class="hero-grid">
+                        <div class="hero-card">
+                            <div>
+                                <div style="font-size:0.78rem; font-weight:700; color:#64748b; text-transform:uppercase;">Patient ${result.patient_id} • Risk Classification</div>
+                                <div style="font-size:1.85rem; font-weight:800; color:${badgeColor}; margin-top:2px;">${result.overall_risk} RISK</div>
+                                ${deltaHtml}
+                                <div class="vitals-snapshot">
+                                    <div class="vital-mini"><span>HR</span><strong>${latest.hr ?? '—'}</strong></div>
+                                    <div class="vital-mini"><span>MAP</span><strong>${latest.map_bp ?? '—'}</strong></div>
+                                    <div class="vital-mini"><span>SpO₂</span><strong>${latest.spo2 ?? '—'}%</strong></div>
+                                    <div class="vital-mini"><span>Lactate</span><strong>${latest.lactate ?? '—'}</strong></div>
+                                </div>
+                            </div>
+                            <svg width="96" height="96" viewBox="0 0 96 96">
+                                <circle cx="48" cy="48" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="9"/>
+                                <circle cx="48" cy="48" r="${radius}" fill="none" stroke="${badgeColor}" stroke-width="9"
+                                    stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+                                    stroke-linecap="round" transform="rotate(-90 48 48)"/>
+                                <text x="48" y="46" text-anchor="middle" font-size="20" font-weight="800" fill="${badgeColor}">${result.overall_score}</text>
+                                <text x="48" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">/ 100</text>
+                            </svg>
+                        </div>
+
+                        <div class="hero-card" style="flex-direction:column; align-items:flex-start; justify-content:center;">
+                            <div style="font-size:0.78rem; font-weight:700; color:#64748b; text-transform:uppercase;">Ensemble Architecture Active</div>
+                            <div style="font-size:1rem; font-weight:800; color:#0f172a; margin-top:4px;">XGBoost + LSTM + Attention-LSTM + Temporal Transformer</div>
+                            <div style="font-size:0.82rem; color:#475569; margin-top:4px;">
+                                Evaluated across <strong>24 hourly timesteps × 77 engineered clinical features</strong> with TreeSHAP attribution.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong style="font-size:0.95rem;">24-Hour ICU Physiological Trajectory</strong>
+                            <span style="font-size:0.78rem; color:#94a3b8;">Temporal Window Analyzed by LSTM & Transformer</span>
+                        </div>
+                        ${buildTelemetrySvg(predictData.measurements)}
+                        <div class="chart-legend">
+                            <span><strong style="color:#f43f5e;">━</strong> Heart Rate (bpm)</span>
+                            <span><strong style="color:#38bdf8;">━</strong> Mean Arterial Pressure (mmHg)</span>
+                            <span><strong style="color:#22c55e;">━</strong> SpO₂ (%)</span>
+                            <span><strong style="color:#f59e0b;">━</strong> Serum Lactate (mmol/L)</span>
+                        </div>
+                    </div>
+
+                    <div class="outcomes-grid">
+                        <div class="outcome-tile"><div class="name">Sepsis</div><div class="val">${(result.outcomes.sepsis * 100).toFixed(1)}%</div></div>
+                        <div class="outcome-tile"><div class="name">Resp. Failure</div><div class="val">${(result.outcomes.respiratory_failure * 100).toFixed(1)}%</div></div>
+                        <div class="outcome-tile"><div class="name">AKI</div><div class="val">${(result.outcomes.aki * 100).toFixed(1)}%</div></div>
+                        <div class="outcome-tile"><div class="name">Cardiac</div><div class="val">${(result.outcomes.cardiac * 100).toFixed(1)}%</div></div>
+                        <div class="outcome-tile"><div class="name">Mortality</div><div class="val">${(result.outcomes.mortality * 100).toFixed(1)}%</div></div>
+                    </div>
+
+                    <div class="two-col">
+                        <div>
+                            <h3>Top SHAP Risk Factors (Why?)</h3>
+                            ${shapHtml || '<p style="color:var(--muted); font-size:0.88rem;">No elevated risk contributors.</p>'}
+                        </div>
+                        <div>
+                            <h3>Clinical Early Warning Actions</h3>
+                            ${recsHtml || '<p style="color:var(--muted); font-size:0.88rem;">Continue routine ICU monitoring.</p>'}
+                        </div>
+                    </div>
+                `;
+                resultsDiv.style.display = 'block';
+
+            } catch (error) {
+                errorDiv.textContent = 'Error: ' + error.message;
+                errorDiv.style.display = 'block';
+            } finally {
+                predictBtn.disabled = false;
+                predictBtn.textContent = 'Run Multi-Model Prediction & SHAP Analysis';
+            }
+        }
+
+        async function runInitialPrediction() {
+            try {
+                const samplePatient = sampleSelect.value;
+                let predictData;
+
+                if (samplePatient) {
+                    predictData = {
+                        patient_id: samplePatient,
+                        measurements: generateMockMeasurements(samplePatient)
+                    };
+                } else if (fileInput.files.length > 0) {
+                    const text = await fileInput.files[0].text();
+                    predictData = JSON.parse(text);
+                } else {
+                    throw new Error('Please select a sample patient or upload a JSON file.');
+                }
+
+                if (!predictData.patient_id || !Array.isArray(predictData.measurements) || predictData.measurements.length !== 24) {
+                    throw new Error('Input must contain patient_id and exactly 24 hourly measurements.');
+                }
+
+                baselinePayload = JSON.parse(JSON.stringify(predictData));
+                const last = baselinePayload.measurements[baselinePayload.measurements.length - 1];
+                syncSlidersFromMeasurement(last);
+                await executeInference(baselinePayload, true);
+            } catch (err) {
+                errorDiv.textContent = 'Error: ' + err.message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            runInitialPrediction();
+        });
+
+        function generateMockMeasurements(patientId) {
+            const profiles = {
+                'P001': {
+                    hr: [108, 128], sbp: [102, 86], dbp: [62, 52], rr: [22, 28],
+                    temp: [38.4, 39.3], spo2: [93, 89], fio2: [0.45, 0.65], ph: [7.34, 7.26],
+                    lactate: [2.8, 4.6], creatinine: [1.8, 2.5], bun: [32, 46], wbc: [16.5, 21.0],
+                    hemoglobin: [10.8, 9.8], platelets: [145, 105], bilirubin: [1.8, 2.6],
+                    alt: [65, 95], ast: [75, 110], sodium: [136, 134], potassium: [4.6, 5.1],
+                    procalcitonin: [2.5, 6.5], qsofa: 2, age: 65, gender_M: 1
+                },
+                'P002': {
+                    hr: [95, 104], sbp: [112, 104], dbp: [68, 62], rr: [19, 23],
+                    temp: [37.7, 38.1], spo2: [95, 93], fio2: [0.30, 0.40], ph: [7.38, 7.34],
+                    lactate: [1.7, 2.3], creatinine: [1.4, 1.8], bun: [24, 31], wbc: [12.5, 14.5],
+                    hemoglobin: [11.8, 11.2], platelets: [175, 155], bilirubin: [1.1, 1.4],
+                    alt: [40, 52], ast: [45, 58], sodium: [138, 137], potassium: [4.3, 4.6],
+                    procalcitonin: [0.6, 1.2], qsofa: 1, age: 52, gender_M: 0
+                },
+                'P003': {
+                    hr: [76, 72], sbp: [126, 128], dbp: [76, 78], rr: [15, 14],
+                    temp: [36.9, 36.8], spo2: [98, 99], fio2: [0.21, 0.21], ph: [7.41, 7.42],
+                    lactate: [1.0, 0.9], creatinine: [0.9, 0.9], bun: [14, 13], wbc: [7.8, 7.4],
+                    hemoglobin: [13.5, 13.6], platelets: [230, 240], bilirubin: [0.7, 0.7],
+                    alt: [22, 20], ast: [24, 22], sodium: [140, 140], potassium: [4.0, 4.0],
+                    procalcitonin: [0.05, 0.04], qsofa: 0, age: 78, gender_M: 1
+                },
+                'P004': {
+                    hr: [125, 148], sbp: [88, 72], dbp: [52, 42], rr: [26, 34],
+                    temp: [39.1, 39.9], spo2: [89, 83], fio2: [0.70, 0.95], ph: [7.26, 7.14],
+                    lactate: [4.5, 7.8], creatinine: [2.6, 4.1], bun: [48, 72], wbc: [22.0, 29.5],
+                    hemoglobin: [9.5, 8.2], platelets: [95, 55], bilirubin: [3.2, 5.1],
+                    alt: [140, 240], ast: [160, 290], sodium: [133, 130], potassium: [5.2, 5.9],
+                    procalcitonin: [8.0, 18.5], qsofa: 3, age: 45, gender_M: 0
+                }
+            };
+
+            const p = profiles[patientId] || profiles['P003'];
+            const lerp = (range, t) => range[0] + (range[1] - range[0]) * (t / 23);
+
+            const measurements = [];
+            for (let i = 0; i < 24; i++) {
+                const hr = lerp(p.hr, i);
+                const sbp = lerp(p.sbp, i);
+                const dbp = lerp(p.dbp, i);
+                const map_bp = (sbp + 2 * dbp) / 3;
+                const creatinine = lerp(p.creatinine, i);
+                const bun = lerp(p.bun, i);
+
+                measurements.push({
+                    hr: Number(hr.toFixed(1)),
+                    sbp: Number(sbp.toFixed(1)),
+                    dbp: Number(dbp.toFixed(1)),
+                    map_bp: Number(map_bp.toFixed(1)),
+                    rr: Number(lerp(p.rr, i).toFixed(1)),
+                    temp: Number(lerp(p.temp, i).toFixed(2)),
+                    spo2: Number(lerp(p.spo2, i).toFixed(1)),
+                    fio2: Number(lerp(p.fio2, i).toFixed(2)),
+                    ph: Number(lerp(p.ph, i).toFixed(2)),
+                    lactate: Number(lerp(p.lactate, i).toFixed(2)),
+                    creatinine: Number(creatinine.toFixed(2)),
+                    bun: Number(bun.toFixed(1)),
+                    wbc: Number(lerp(p.wbc, i).toFixed(1)),
+                    hemoglobin: Number(lerp(p.hemoglobin, i).toFixed(1)),
+                    platelets: Number(lerp(p.platelets, i).toFixed(0)),
+                    bilirubin: Number(lerp(p.bilirubin, i).toFixed(2)),
+                    alt: Number(lerp(p.alt, i).toFixed(0)),
+                    ast: Number(lerp(p.ast, i).toFixed(0)),
+                    sodium: Number(lerp(p.sodium, i).toFixed(1)),
+                    potassium: Number(lerp(p.potassium, i).toFixed(2)),
+                    procalcitonin: Number(lerp(p.procalcitonin, i).toFixed(2)),
+                    shock_index: Number((hr / sbp).toFixed(2)),
+                    pulse_pressure: Number((sbp - dbp).toFixed(1)),
+                    qsofa: p.qsofa,
+                    bun_creatinine_ratio: Number((bun / creatinine).toFixed(1)),
+                    age: p.age,
+                    gender_M: p.gender_M,
+                    hours_since_admission: i + 1
+                });
+            }
+            return measurements;
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const preselected = urlParams.get('patient');
+        if (preselected && ['P001', 'P002', 'P003', 'P004'].includes(preselected)) {
+            sampleSelect.value = preselected;
+            runInitialPrediction();
+        }
+    </script>
+</body>
+</html>

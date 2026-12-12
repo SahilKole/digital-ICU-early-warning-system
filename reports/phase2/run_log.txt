@@ -1,0 +1,233 @@
+﻿python : 2026-10-16 11:37:15,417 - INFO - Loading data from data\sample...
+At line:1 char:352
++ ... sktop\EDI PROJECT"; python scripts/05_preprocess_data.py 2>&1 | Tee-O ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-10-16 11:3... data\sample...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+2026-10-16 11:37:16,386 - INFO - Mapped 110292 lab records to stay_id via hadm_id
+2026-10-16 11:37:16,386 - INFO - Pivoting vitals...
+2026-10-16 11:37:16,718 - INFO - Pivoting labs...
+2026-10-16 11:37:16,843 - INFO - Clipping outliers in vitals...
+2026-10-16 11:37:16,851 - INFO - Clipped outliers: {}
+2026-10-16 11:37:16,851 - INFO - Clipping outliers in labs...
+2026-10-16 11:37:16,866 - INFO - Clipped outliers: {}
+2026-10-16 11:37:16,866 - INFO - Filling missing values...
+2026-10-16 11:37:17,728 - INFO - Missing before: {}
+2026-10-16 11:37:17,729 - INFO - Missing after:  {}
+2026-10-16 11:37:17,729 - INFO - Filling missing values...
+2026-10-16 11:37:18,670 - INFO - Missing before: {}
+2026-10-16 11:37:18,670 - INFO - Missing after:  {}
+2026-10-16 11:37:18,670 - INFO - Saving processed files to data\processed
+2026-10-16 11:37:19,334 - INFO - Preprocessing complete.
+python : 2026-10-16 11:37:38,790 - INFO - Loading processed datasets...
+At line:1 char:352
++ ... p\EDI PROJECT"; python scripts/06_feature_engineering.py 2>&1 | Tee-O ...
++                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-10-16 11:3...sed datasets...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+2026-10-16 11:37:39,005 - INFO - Calculating basic derived features...
+2026-10-16 11:37:39,010 - INFO - Calculating delta features...
+2026-10-16 11:37:39,032 - INFO - Calculating rolling stats...
+
+Rolling Stats:   0%|          | 0/5 [00:00<?, ?it/s]
+Rolling Stats:  20%|██        | 1/5 [00:00<00:02,  1.62it/s]
+Rolling Stats:  40%|████      | 2/5 [00:01<00:01,  1.86it/s]
+Rolling Stats:  60%|██████    | 3/5 [00:01<00:00,  2.19it/s]
+Rolling Stats:  80%|████████  | 4/5 [00:01<00:00,  2.26it/s]
+Rolling Stats: 100%|██████████| 5/5 [00:02<00:00,  2.41it/s]
+Rolling Stats: 100%|██████████| 5/5 [00:02<00:00,  2.23it/s]
+2026-10-16 11:37:41,314 - INFO - Calculating 6h trend features...
+
+Trends:   0%|          | 0/3 [00:00<?, ?it/s]
+Trends:  33%|███▎      | 1/3 [00:04<00:08,  4.02s/it]
+Trends:  67%|██████▋   | 2/3 [00:08<00:04,  4.08s/it]
+Trends: 100%|██████████| 3/3 [00:12<00:00,  4.01s/it]
+Trends: 100%|██████████| 3/3 [00:12<00:00,  4.02s/it]
+2026-10-16 11:37:53,379 - INFO - Merging demographic and temporal features...
+2026-10-16 11:37:53,427 - INFO - Saving engineered features to data\processed\features_engineered.csv with shape 
+(42865, 79)
+2026-10-16 11:37:58,386 - INFO - Feature engineering complete.
+python : 2026-10-16 11:40:13,380 - INFO - Loading features and labels...
+At line:1 char:352
++ ... ktop\EDI PROJECT"; python scripts/07_create_sequences.py 2>&1 | Tee-O ...
++                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-10-16 11:4...s and labels...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+2026-10-16 11:40:14,334 - INFO - Creating sequences...
+
+train split:   0%|          | 0/699 [00:00<?, ?it/s]
+train split:   0%|          | 3/699 [00:00<00:23, 29.61it/s]
+train split:   1%|          | 8/699 [00:00<00:16, 41.32it/s]
+train split:   2%|▏         | 14/699 [00:00<00:13, 49.78it/s]
+train split:   3%|▎         | 19/699 [00:00<00:13, 49.27it/s]
+train split:   4%|▎         | 25/699 [00:00<00:12, 52.93it/s]
+train split:   4%|▍         | 31/699 [00:00<00:12, 54.66it/s]
+train split:   5%|▌         | 38/699 [00:00<00:11, 55.35it/s]
+train split:   6%|▋         | 44/699 [00:00<00:13, 47.02it/s]
+train split:   7%|▋         | 50/699 [00:01<00:13, 48.37it/s]
+train split:   8%|▊         | 58/699 [00:01<00:11, 55.89it/s]
+train split:   9%|▉         | 64/699 [00:01<00:12, 51.56it/s]
+train split:  10%|█         | 71/699 [00:01<00:11, 54.62it/s]
+train split:  11%|█         | 77/699 [00:01<00:11, 52.57it/s]
+train split:  12%|█▏        | 83/699 [00:01<00:12, 49.86it/s]
+train split:  13%|█▎        | 89/699 [00:01<00:14, 42.96it/s]
+train split:  14%|█▎        | 96/699 [00:01<00:12, 48.31it/s]
+train split:  15%|█▍        | 102/699 [00:02<00:11, 50.21it/s]
+train split:  15%|█▌        | 108/699 [00:02<00:11, 52.23it/s]
+train split:  16%|█▋        | 114/699 [00:02<00:11, 50.30it/s]
+train split:  17%|█▋        | 120/699 [00:02<00:12, 47.01it/s]
+train split:  18%|█▊        | 125/699 [00:02<00:12, 47.57it/s]
+train split:  19%|█▊        | 130/699 [00:02<00:11, 47.79it/s]
+train split:  20%|█▉        | 138/699 [00:02<00:10, 55.10it/s]
+train split:  21%|██        | 145/699 [00:02<00:09, 56.89it/s]
+train split:  22%|██▏       | 151/699 [00:02<00:09, 55.45it/s]
+train split:  22%|██▏       | 157/699 [00:03<00:09, 55.15it/s]
+train split:  23%|██▎       | 163/699 [00:03<00:10, 52.93it/s]
+train split:  24%|██▍       | 170/699 [00:03<00:09, 54.30it/s]
+train split:  25%|██▌       | 177/699 [00:03<00:09, 56.23it/s]
+train split:  26%|██▌       | 183/699 [00:03<00:09, 56.90it/s]
+train split:  27%|██▋       | 189/699 [00:03<00:12, 41.57it/s]
+train split:  28%|██▊       | 194/699 [00:03<00:11, 42.46it/s]
+train split:  28%|██▊       | 199/699 [00:03<00:11, 43.21it/s]
+train split:  29%|██▉       | 204/699 [00:04<00:11, 42.98it/s]
+train split:  30%|███       | 211/699 [00:04<00:10, 46.09it/s]
+train split:  31%|███       | 217/699 [00:04<00:09, 49.11it/s]
+train split:  32%|███▏      | 224/699 [00:04<00:08, 54.32it/s]
+train split:  33%|███▎      | 230/699 [00:04<00:09, 50.78it/s]
+train split:  34%|███▍      | 236/699 [00:04<00:09, 47.94it/s]
+train split:  34%|███▍      | 241/699 [00:04<00:09, 46.71it/s]
+train split:  36%|███▌      | 249/699 [00:04<00:08, 54.60it/s]
+train split:  37%|███▋      | 257/699 [00:05<00:07, 59.40it/s]
+train split:  38%|███▊      | 264/699 [00:05<00:07, 58.57it/s]
+train split:  39%|███▊      | 270/699 [00:05<00:07, 55.59it/s]
+train split:  39%|███▉      | 276/699 [00:05<00:07, 52.98it/s]
+train split:  40%|████      | 282/699 [00:05<00:08, 48.92it/s]
+train split:  41%|████      | 288/699 [00:05<00:08, 49.15it/s]
+train split:  42%|████▏     | 293/699 [00:05<00:09, 45.04it/s]
+train split:  43%|████▎     | 299/699 [00:05<00:08, 48.65it/s]
+train split:  43%|████▎     | 304/699 [00:06<00:08, 48.37it/s]
+train split:  44%|████▍     | 309/699 [00:06<00:08, 45.98it/s]
+train split:  45%|████▌     | 315/699 [00:06<00:07, 49.38it/s]
+train split:  46%|████▌     | 321/699 [00:06<00:08, 46.82it/s]
+train split:  47%|████▋     | 327/699 [00:06<00:07, 49.01it/s]
+train split:  48%|████▊     | 333/699 [00:06<00:07, 51.05it/s]
+train split:  48%|████▊     | 339/699 [00:06<00:06, 51.96it/s]
+train split:  49%|████▉     | 345/699 [00:06<00:06, 50.68it/s]
+train split:  50%|█████     | 351/699 [00:06<00:07, 49.42it/s]
+train split:  51%|█████     | 358/699 [00:07<00:06, 52.97it/s]
+train split:  52%|█████▏    | 364/699 [00:07<00:06, 54.67it/s]
+train split:  53%|█████▎    | 370/699 [00:07<00:05, 55.37it/s]
+train split:  54%|█████▍    | 376/699 [00:07<00:05, 55.59it/s]
+train split:  55%|█████▍    | 382/699 [00:07<00:06, 46.66it/s]
+train split:  55%|█████▌    | 387/699 [00:07<00:06, 44.69it/s]
+train split:  57%|█████▋    | 395/699 [00:07<00:06, 50.57it/s]
+train split:  57%|█████▋    | 401/699 [00:07<00:05, 51.27it/s]
+train split:  58%|█████▊    | 408/699 [00:08<00:05, 56.02it/s]
+train split:  59%|█████▉    | 414/699 [00:08<00:05, 56.60it/s]
+train split:  60%|██████    | 420/699 [00:08<00:05, 53.36it/s]
+train split:  61%|██████    | 427/699 [00:08<00:04, 56.45it/s]
+train split:  62%|██████▏   | 435/699 [00:08<00:04, 60.19it/s]
+train split:  63%|██████▎   | 442/699 [00:08<00:04, 52.96it/s]
+train split:  64%|██████▍   | 449/699 [00:08<00:04, 53.69it/s]
+train split:  65%|██████▌   | 455/699 [00:08<00:04, 53.52it/s]
+train split:  66%|██████▌   | 461/699 [00:09<00:04, 51.98it/s]
+train split:  67%|██████▋   | 467/699 [00:09<00:04, 48.77it/s]
+train split:  68%|██████▊   | 473/699 [00:09<00:04, 50.38it/s]
+train split:  69%|██████▊   | 479/699 [00:09<00:04, 48.24it/s]
+train split:  69%|██████▉   | 484/699 [00:09<00:04, 45.87it/s]
+train split:  70%|███████   | 490/699 [00:09<00:04, 48.35it/s]
+train split:  71%|███████   | 496/699 [00:09<00:04, 48.34it/s]
+train split:  72%|███████▏  | 501/699 [00:09<00:04, 48.53it/s]
+train split:  73%|███████▎  | 508/699 [00:10<00:03, 54.07it/s]
+train split:  74%|███████▎  | 514/699 [00:10<00:03, 50.73it/s]
+train split:  75%|███████▍  | 521/699 [00:10<00:03, 54.93it/s]
+train split:  75%|███████▌  | 527/699 [00:10<00:03, 54.94it/s]
+train split:  76%|███████▋  | 533/699 [00:10<00:03, 47.40it/s]
+train split:  77%|███████▋  | 539/699 [00:10<00:03, 48.49it/s]
+train split:  78%|███████▊  | 545/699 [00:10<00:03, 48.38it/s]
+train split:  79%|███████▉  | 551/699 [00:10<00:02, 51.29it/s]
+train split:  80%|███████▉  | 557/699 [00:10<00:02, 53.44it/s]
+train split:  81%|████████  | 563/699 [00:11<00:02, 55.14it/s]
+train split:  81%|████████▏ | 569/699 [00:11<00:02, 53.66it/s]
+train split:  82%|████████▏ | 575/699 [00:11<00:02, 48.18it/s]
+train split:  83%|████████▎ | 582/699 [00:11<00:02, 51.52it/s]
+train split:  84%|████████▍ | 590/699 [00:11<00:01, 56.85it/s]
+train split:  85%|████████▌ | 597/699 [00:11<00:01, 56.46it/s]
+train split:  87%|████████▋ | 605/699 [00:11<00:01, 59.15it/s]
+train split:  87%|████████▋ | 611/699 [00:11<00:01, 55.48it/s]
+train split:  88%|████████▊ | 617/699 [00:12<00:01, 49.82it/s]
+train split:  89%|████████▉ | 623/699 [00:12<00:01, 50.55it/s]
+train split:  90%|█████████ | 630/699 [00:12<00:01, 53.70it/s]
+train split:  91%|█████████ | 636/699 [00:12<00:01, 51.64it/s]
+train split:  92%|█████████▏| 643/699 [00:12<00:01, 55.18it/s]
+train split:  93%|█████████▎| 649/699 [00:12<00:00, 54.43it/s]
+train split:  94%|█████████▎| 655/699 [00:12<00:00, 50.17it/s]
+train split:  95%|█████████▍| 661/699 [00:12<00:00, 49.66it/s]
+train split:  96%|█████████▌| 670/699 [00:13<00:00, 57.68it/s]
+train split:  97%|█████████▋| 676/699 [00:13<00:00, 53.06it/s]
+train split:  98%|█████████▊| 683/699 [00:13<00:00, 55.65it/s]
+train split:  99%|█████████▊| 689/699 [00:13<00:00, 53.30it/s]
+train split:  99%|█████████▉| 695/699 [00:13<00:00, 48.10it/s]
+train split: 100%|██████████| 699/699 [00:13<00:00, 51.22it/s]
+
+val split:   0%|          | 0/150 [00:00<?, ?it/s]
+val split:   4%|▍         | 6/150 [00:00<00:02, 57.75it/s]
+val split:   9%|▊         | 13/150 [00:00<00:02, 61.17it/s]
+val split:  13%|█▎        | 20/150 [00:00<00:02, 62.15it/s]
+val split:  18%|█▊        | 27/150 [00:00<00:02, 58.14it/s]
+val split:  22%|██▏       | 33/150 [00:00<00:02, 52.26it/s]
+val split:  26%|██▌       | 39/150 [00:00<00:02, 47.89it/s]
+val split:  30%|███       | 45/150 [00:00<00:02, 50.66it/s]
+val split:  35%|███▍      | 52/150 [00:00<00:01, 51.56it/s]
+val split:  40%|████      | 60/150 [00:01<00:01, 59.06it/s]
+val split:  45%|████▍     | 67/150 [00:01<00:01, 60.72it/s]
+val split:  49%|████▉     | 74/150 [00:01<00:01, 56.20it/s]
+val split:  54%|█████▍    | 81/150 [00:01<00:01, 58.03it/s]
+val split:  59%|█████▊    | 88/150 [00:01<00:01, 58.23it/s]
+val split:  64%|██████▍   | 96/150 [00:01<00:00, 62.87it/s]
+val split:  69%|██████▊   | 103/150 [00:01<00:00, 62.78it/s]
+val split:  74%|███████▍  | 111/150 [00:01<00:00, 66.51it/s]
+val split:  79%|███████▊  | 118/150 [00:02<00:00, 61.14it/s]
+val split:  83%|████████▎ | 125/150 [00:02<00:00, 60.49it/s]
+val split:  88%|████████▊ | 132/150 [00:02<00:00, 59.73it/s]
+val split:  94%|█████████▍| 141/150 [00:02<00:00, 65.05it/s]
+val split:  99%|█████████▊| 148/150 [00:02<00:00, 62.64it/s]
+val split: 100%|██████████| 150/150 [00:02<00:00, 59.20it/s]
+
+test split:   0%|          | 0/151 [00:00<?, ?it/s]
+test split:   5%|▌         | 8/151 [00:00<00:02, 66.44it/s]
+test split:  10%|▉         | 15/151 [00:00<00:02, 61.34it/s]
+test split:  15%|█▍        | 22/151 [00:00<00:02, 57.97it/s]
+test split:  19%|█▉        | 29/151 [00:00<00:01, 61.88it/s]
+test split:  24%|██▍       | 36/151 [00:00<00:01, 58.60it/s]
+test split:  28%|██▊       | 42/151 [00:00<00:01, 58.03it/s]
+test split:  32%|███▏      | 48/151 [00:00<00:01, 58.32it/s]
+test split:  36%|███▌      | 54/151 [00:00<00:01, 51.43it/s]
+test split:  40%|███▉      | 60/151 [00:01<00:01, 47.89it/s]
+test split:  44%|████▎     | 66/151 [00:01<00:01, 48.68it/s]
+test split:  48%|████▊     | 72/151 [00:01<00:01, 50.30it/s]
+test split:  52%|█████▏    | 78/151 [00:01<00:01, 50.42it/s]
+test split:  56%|█████▌    | 84/151 [00:01<00:01, 49.24it/s]
+test split:  59%|█████▉    | 89/151 [00:01<00:01, 48.84it/s]
+test split:  62%|██████▏   | 94/151 [00:01<00:01, 46.01it/s]
+test split:  66%|██████▌   | 99/151 [00:01<00:01, 46.28it/s]
+test split:  71%|███████   | 107/151 [00:02<00:00, 53.30it/s]
+test split:  75%|███████▍  | 113/151 [00:02<00:00, 53.97it/s]
+test split:  79%|███████▉  | 120/151 [00:02<00:00, 55.00it/s]
+test split:  83%|████████▎ | 126/151 [00:02<00:00, 54.45it/s]
+test split:  87%|████████▋ | 132/151 [00:02<00:00, 54.49it/s]
+test split:  91%|█████████▏| 138/151 [00:02<00:00, 45.39it/s]
+test split:  95%|█████████▍| 143/151 [00:02<00:00, 45.98it/s]
+test split:  99%|█████████▊| 149/151 [00:02<00:00, 48.52it/s]
+test split: 100%|██████████| 151/151 [00:02<00:00, 51.66it/s]
+2026-10-16 11:40:34,142 - INFO - Normalizing features...
+2026-10-16 11:40:45,680 - INFO - Saving artifacts...
+2026-10-16 11:40:46,852 - INFO - Summary:
+2026-10-16 11:40:46,852 - INFO - X_train shape: (29638, 24, 77)
+2026-10-16 11:40:46,854 - INFO - Number of features: 77
+2026-10-16 11:40:46,856 - INFO - Outcome balance train: [0.03637222 0.0102571  0.02098657 0.00981848 0.0102571 ]
+2026-10-16 11:40:46,856 - INFO - Outcome balance val: [0.03457165 0.01000758 0.01986353 0.00955269 0.01000758]
+2026-10-16 11:40:46,858 - INFO - Outcome balance test: [0.03091074 0.01010253 0.02171291 0.01010253 0.01010253]

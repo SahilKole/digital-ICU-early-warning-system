@@ -1,0 +1,59 @@
+# Phase 7: Docker Build and Run Tests
+# Date: 2026-10-17
+# Status: NOT RUN - Docker not available
+
+=== STEP 2: Build and Run Tests ===
+
+All Docker build and run tests SKIPPED - Docker not available in environment.
+
+## Test: docker build -t icu-ai:test .
+STATUS: NOT RUN
+REASON: Docker CLI not found
+COMMAND: docker build -t icu-ai:test .
+EXIT CODE: N/A
+OUTPUT: The term 'docker' is not recognized as the name of a cmdlet, function, script file, or operable program.
+
+## Test: docker run -d --name icu-ai-test -p 8000:8000 icu-ai:test
+STATUS: NOT RUN
+REASON: Docker not available
+COMMAND: docker run -d --name icu-ai-test -p 8000:8000 icu-ai:test
+EXIT CODE: N/A
+OUTPUT: Cannot run - image not built
+
+## Test: curl http://localhost:8000/health
+STATUS: NOT RUN
+REASON: Container not running
+COMMAND: curl http://localhost:8000/health
+EXIT CODE: N/A
+OUTPUT: Cannot test - container not started
+
+## Test: curl http://localhost:8000/models/status
+STATUS: NOT RUN
+REASON: Container not running
+COMMAND: curl http://localhost:8000/models/status
+EXIT CODE: N/A
+OUTPUT: Cannot test - container not started
+
+## Test: docker run --rm icu-ai:test id -u
+STATUS: NOT RUN
+REASON: Docker not available
+COMMAND: docker run --rm icu-ai:test id -u
+EXPECTED: Non-zero (not root)
+EXIT CODE: N/A
+OUTPUT: Cannot verify - image not built
+
+## Test: docker images icu-ai:test
+STATUS: NOT RUN
+REASON: Docker not available
+COMMAND: docker images icu-ai:test
+EXIT CODE: N/A
+OUTPUT: Cannot measure - image not built
+
+=== SUMMARY ===
+Docker build: NOT RUN (Docker unavailable)
+Container run: NOT RUN (Docker unavailable)
+Health check: NOT RUN (Container not running)
+Non-root user: NOT RUN (Docker unavailable)
+Image size: NOT RUN (Docker unavailable)
+
+OVERALL: All Docker tests skipped due to environment constraints.
